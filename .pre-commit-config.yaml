@@ -58,11 +58,10 @@ repos:
         files: ^src/.*/application.*\.(properties|ya?ml)$
 
       - id: spotless-apply
-        name: spotless apply
-        entry: ./mvnw -q -B spotless:apply
+        name: spotless apply (and restage)
+        entry: bash -c './mvnw -q -B spotless:apply && git add -- "$@"' _
         language: system
         types: [java]
-        pass_filenames: false
 
       # Heavier checks on push
       - id: unit-tests
