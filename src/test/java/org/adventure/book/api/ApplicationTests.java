@@ -1,4 +1,4 @@
-package org.adventure.group.api;
+package org.adventure.book.api;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;

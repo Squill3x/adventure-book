@@ -1,4 +1,4 @@
-package org.adventure.group.api;
+package org.adventure.book.api;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
