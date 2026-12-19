@@ -59,7 +59,7 @@ repos:
 
       - id: spotless-apply
         name: spotless apply (and restage)
-        entry: bash -c './mvnw -q -B spotless:apply && git add -- "$@"' _
+        entry: bash -c 'set -e; ./mvnw -q -B spotless:apply "-DspotlessFiles=$(printf ".*/%s," "$@" | sed "s/,$//")"; git add -- "$@"' _
         language: system
         types: [java]
 
