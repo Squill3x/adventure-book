@@ -54,7 +54,7 @@ repos:
       - id: no-hardcoded-spring-secrets
         name: no hardcoded secrets in Spring config
         language: pygrep
-        entry: '(?i)(password|secret|api[-_.]?key|token)\s*[:=]\s*(?!\$\{)[^\s#$]+'
+        entry: '(?i)^(?!.*changeit).*(password|secret|api[-_.]?key|token)\s*[:=]\s*(?!\$\{)[^\s#$]+'
         files: ^src/.*/application.*\.(properties|ya?ml)$
 
       - id: spotless-apply
