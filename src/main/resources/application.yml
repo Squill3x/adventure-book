@@ -1,3 +1,36 @@
+server:
+    port: 8080
+    servlet:
+        context-path: /api/v1
+
 spring:
     application:
         name: adventure-book-api
+    datasource:
+        url: jdbc:h2:mem:${DB_NAME:adventurebook};MODE=POSTGRESQL;DB_CLOSE_DELAY=-1 # jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:adventurebook}
+        username: ${DB_USER:changeit}
+        password: # ${DB_PASSWORD:changeit}
+    jpa:
+        hibernate:
+            ddl-auto: create-drop
+        show-sql: true
+    h2:
+        console:
+            enabled: true
+
+management:
+    endpoints:
+        web:
+            exposure:
+                include: health,metrics,prometheus
+
+logging:
+    level:
+        org.springframework.security: TRACE
+
+app:
+    jwt:
+        keystore:
+            location: ${JWT_KEYSTORE:file:./config/jwt.p12}
+            password: ${JWT_KEYSTORE_PASSWORD:changeit}
+            alias: jwt

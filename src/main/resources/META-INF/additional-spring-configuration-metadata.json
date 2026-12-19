@@ -1,0 +1,19 @@
+{
+    "properties": [
+        {
+            "name": "app.jwt.keystore.alias",
+            "type": "java.lang.String",
+            "description": "Alias for the JWT key in the keystore"
+        },
+        {
+            "name": "app.jwt.keystore.location",
+            "type": "java.lang.String",
+            "description": "Path to the JWT keystore file"
+        },
+        {
+            "name": "app.jwt.keystore.password",
+            "type": "java.lang.String",
+            "description": "Password for the JWT keystore"
+        }
+    ]
+}
