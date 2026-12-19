@@ -1,0 +1,26 @@
+<Configuration status="WARN">
+    <Properties>
+        <Property name="LEVEL_COLORS" value="FATAL=bright yellow bg_red,ERROR=red,WARN=bright yellow,INFO=bright blue,DEBUG=dim black,TRACE=dim black" />
+        <Property name="LOG_PREFIX"
+            value="%style{%d{yy-MM-dd HH:mm:ss.SSS} -}{dim black} %-22style{[%pid] [%tid]}{dim green} %style{[%t]}{dim cyan} %style{%-35notEmpty{%C:%L}}{dim black} %style{-}{dim black} %highlight{%-5p}{${LEVEL_COLORS}} %style{-}{dim black} " />
+        <Property name="LOG_SUFFIX" value="%n%style{%throwable{full}}{red}" />
+    </Properties>
+    <Appenders>
+        <Console name="CONSOLE" target="SYSTEM_OUT" follow="true">
+            <PatternLayout charset="UTF-8" disableAnsi="false">
+                <MarkerPatternSelector defaultPattern="${LOG_PREFIX}%highlight{%m}{${LEVEL_COLORS}}${LOG_SUFFIX}"> <!-- %notEmpty{[%marker] } -->
+                    <PatternMatch key="FATAL" pattern="${LOG_PREFIX}%equals{[%marker] }{[FATAL] }{}%style{%m}{bright yellow bg_red}${LOG_SUFFIX}" />
+                </MarkerPatternSelector>
+            </PatternLayout>
+        </Console>
+    </Appenders>
+
+    <Loggers>
+        <Logger name="org.local.springframework.basic" level="ALL" additivity="false">
+            <AppenderRef ref="CONSOLE" />
+        </Logger>
+        <Root level="INFO" additivity="false">
+            <AppenderRef ref="CONSOLE" />
+        </Root>
+    </Loggers>
+</Configuration>
