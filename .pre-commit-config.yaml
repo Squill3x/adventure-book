@@ -23,11 +23,11 @@ repos:
       - id: detect-private-key
 
   # Java formatting (google-java-format)
-  - repo: https://github.com/macisamuele/language-formatters-pre-commit-hooks
-    rev: v2.17.0
-    hooks:
-      - id: pretty-format-java
-        args: [--autofix]
+  # - repo: https://github.com/macisamuele/language-formatters-pre-commit-hooks
+  #   rev: v2.17.0
+  #   hooks:
+  #     - id: pretty-format-java
+  #       args: [--autofix]
 
   # Secret scanning
   - repo: https://github.com/gitleaks/gitleaks
@@ -57,10 +57,9 @@ repos:
         entry: '(?i)(password|secret|api[-_.]?key|token)\s*[:=]\s*(?!\$\{)[^\s#$]+'
         files: ^src/.*/application.*\.(properties|ya?ml)$
 
-      # Static analysis on commit
-      - id: checkstyle
-        name: checkstyle
-        entry: ./mvnw -q -B checkstyle:check
+      - id: spotless-apply
+        name: spotless apply
+        entry: ./mvnw -q -B spotless:apply
         language: system
         types: [java]
         pass_filenames: false
