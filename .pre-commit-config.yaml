@@ -1,6 +1,75 @@
+default_install_hook_types: [pre-commit, commit-msg, pre-push]
+
+exclude: ^(target/|build/|\.mvn/wrapper/|\.gradle/|HELP\.md)
+
 repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+        exclude: \.md$
+      - id: end-of-file-fixer
+      - id: check-yaml
+        args: [--allow-multiple-documents] # `---` in application.yml
+      - id: check-xml # pom.xml, log4j2.xml
+      - id: check-json
+      - id: check-merge-conflict
+      - id: check-added-large-files
+        args: [--maxkb=1000]
+      - id: check-case-conflict
+      - id: mixed-line-ending
+        args: [--fix=lf]
+        exclude: \.(bat|cmd)$ # keep mvnw.cmd / gradlew.bat as CRLF
+      - id: detect-private-key
+
+  # Java formatting (google-java-format)
+  - repo: https://github.com/macisamuele/language-formatters-pre-commit-hooks
+    rev: v2.17.0
+    hooks:
+      - id: pretty-format-java
+        args: [--autofix]
+
+  # Secret scanning
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.0
+    hooks:
+      - id: gitleaks
+
+  # Dockerfile linting
+  - repo: https://github.com/hadolint/hadolint
+    rev: v2.17.0
+    hooks:
+      - id: hadolint-docker
+
+  # Commit message linting
   - repo: https://github.com/commitizen-tools/commitizen
-    rev: v4.20.1   # run `pre-commit autoupdate` to get the latest
+    rev: v4.20.2
     hooks:
       - id: commitizen
         stages: [commit-msg]
+
+  - repo: local
+    hooks:
+      # Block hardcoded credentials in Spring config files
+      - id: no-hardcoded-spring-secrets
+        name: no hardcoded secrets in Spring config
+        language: pygrep
+        entry: '(?i)(password|secret|api[-_.]?key|token)\s*[:=]\s*(?!\$\{)[^\s#$]+'
+        files: ^src/.*/application.*\.(properties|ya?ml)$
+
+      # Static analysis on commit
+      - id: checkstyle
+        name: checkstyle
+        entry: ./mvnw -q -B checkstyle:check
+        language: system
+        types: [java]
+        pass_filenames: false
+
+      # Heavier checks on push
+      - id: unit-tests
+        name: unit tests
+        entry: ./mvnw -q -B test
+        language: system
+        types: [java]
+        pass_filenames: false
+        stages: [pre-push]
