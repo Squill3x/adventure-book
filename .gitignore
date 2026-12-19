@@ -250,4 +250,8 @@ pip-selfcheck.json
 .history
 .ionide
 
+### Security ###
+# JWT keystore
+config/jwt.p12
+
 # End of https://www.toptal.com/developers/gitignore/api/visualstudiocode,java,maven,python,virtualenv
