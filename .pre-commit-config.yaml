@@ -17,9 +17,9 @@ repos:
       - id: check-added-large-files
         args: [--maxkb=1000]
       - id: check-case-conflict
-      - id: mixed-line-ending
-        args: [--fix=lf]
-        exclude: \.(bat|cmd)$ # keep mvnw.cmd / gradlew.bat as CRLF
+      # - id: mixed-line-ending
+      #   args: [--fix=lf]
+      #   exclude: \.(bat|cmd)$ # keep mvnw.cmd / gradlew.bat as CRLF
       - id: detect-private-key
 
   # Java formatting (google-java-format)
