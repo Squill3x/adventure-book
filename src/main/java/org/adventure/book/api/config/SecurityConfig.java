@@ -22,9 +22,6 @@ import org.springframework.security.config.annotation.authentication.configurati
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
-import org.springframework.security.core.userdetails.User;
-import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
@@ -33,7 +30,6 @@ import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
-import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
@@ -64,11 +60,13 @@ public class SecurityConfig {
 
   @Bean
   @Order(2)
-  SecurityFilterChain apiChain(HttpSecurity http) throws Exception {
+  SecurityFilterChain apiChain(
+      HttpSecurity http, JwtAuthenticationConverter jwtAuthenticationConverter) throws Exception {
     return http.authorizeHttpRequests(matcher ->
             matcher.requestMatchers("/actuator/health").permitAll().anyRequest().authenticated())
         .httpBasic(Customizer.withDefaults())
-        .oauth2ResourceServer(server -> server.jwt(Customizer.withDefaults()))
+        .oauth2ResourceServer(
+            oauth2 -> oauth2.jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter)))
         .sessionManagement(
             session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
         .csrf(c -> c.disable())
@@ -131,14 +129,13 @@ public class SecurityConfig {
     return converter;
   }
 
-  @Bean
-  UserDetailsService userDetailsService(PasswordEncoder passwordEncoder) {
-    UserDetails user =
-        User.builder()
-            .username("user")
-            .password(passwordEncoder.encode("user"))
-            .roles("USER")
-            .build();
-    return new InMemoryUserDetailsManager(user);
-  }
+  // @Bean
+  // UserDetailsService userDetailsService(PasswordEncoder passwordEncoder) {
+  // UserDetails user = User.builder()
+  // .username("user")
+  // .password(passwordEncoder.encode("user"))
+  // .roles("USER")
+  // .build();
+  // return new InMemoryUserDetailsManager(user);
+  // }
 }
