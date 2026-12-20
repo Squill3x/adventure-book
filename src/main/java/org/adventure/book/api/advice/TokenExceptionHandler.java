@@ -4,7 +4,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import java.net.URI;
 import org.adventure.book.api.controller.TokenController;
 import org.adventure.book.api.model.dto.AuthenticationProblem;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
@@ -26,7 +25,7 @@ public class TokenExceptionHandler {
     body.setTitle(problem.title());
     body.setInstance(URI.create(request.getRequestURI()));
     return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-        .header(HttpHeaders.WWW_AUTHENTICATE, AuthenticationProblem.CHALLENGE)
+        // .header(HttpHeaders.WWW_AUTHENTICATE, AuthenticationProblem.CHALLENGE)
         .body(body);
   }
 }

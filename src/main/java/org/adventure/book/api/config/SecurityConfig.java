@@ -48,7 +48,7 @@ public class SecurityConfig {
   @Bean
   @Order(1)
   SecurityFilterChain tokenChain(HttpSecurity http) throws Exception {
-    return http.securityMatcher("/token")
+    return http.securityMatcher("/auth/token")
         .authorizeHttpRequests(matcher -> matcher.anyRequest().permitAll())
         .anonymous(a -> a.disable())
         .httpBasic(basic -> basic.authenticationEntryPoint(new TokenAuthenticationEntryPoint()))

@@ -5,16 +5,12 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import org.adventure.book.api.model.dto.AuthenticationProblem;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.web.AuthenticationEntryPoint;
 
-/**
- * Handles bad HTTP Basic credentials on /token. The Basic filter rejects these before the request
- * reaches the controller, so TokenExceptionHandler never sees them.
- */
+/** RFC 9457 */
 public class TokenAuthenticationEntryPoint implements AuthenticationEntryPoint {
 
   @Override
@@ -23,7 +19,7 @@ public class TokenAuthenticationEntryPoint implements AuthenticationEntryPoint {
       throws IOException {
     AuthenticationProblem problem = AuthenticationProblem.from(ex);
     response.setStatus(HttpStatus.UNAUTHORIZED.value());
-    response.setHeader(HttpHeaders.WWW_AUTHENTICATE, AuthenticationProblem.CHALLENGE);
+    // response.setHeader(HttpHeaders.WWW_AUTHENTICATE, AuthenticationProblem.CHALLENGE);
     response.setCharacterEncoding(StandardCharsets.UTF_8.name());
     response.setContentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE);
     response.getWriter().write(problem.toJson(request.getRequestURI()));

@@ -16,6 +16,7 @@ import org.springframework.web.context.request.ServletWebRequest;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
+/** RFC 9457 */
 @RestControllerAdvice
 class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 
@@ -25,8 +26,7 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
       HttpHeaders headers,
       HttpStatusCode status,
       WebRequest request) {
-    // Rejected values are deliberately left out, so a bad password is never echoed
-    // back.
+    // Rejected values are deliberately left out, so a bad password is never echoed back.
     List<FieldViolation> errors =
         ex.getBindingResult().getAllErrors().stream()
             .map(ApiExceptionHandler::toViolation)
@@ -48,6 +48,7 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
       HttpHeaders headers,
       HttpStatusCode statusCode,
       WebRequest request) {
+
     ResponseEntity<Object> response =
         super.handleExceptionInternal(ex, body, headers, statusCode, request);
     if (response != null
@@ -56,6 +57,7 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         && request instanceof ServletWebRequest servletRequest) {
       problem.setInstance(URI.create(servletRequest.getRequest().getRequestURI()));
     }
+
     return response;
   }
 
@@ -67,6 +69,5 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     return new FieldViolation(field, message);
   }
 
-  /** One entry in the "errors" array. */
   record FieldViolation(String field, String message) {}
 }
