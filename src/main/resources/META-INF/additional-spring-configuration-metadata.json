@@ -14,6 +14,16 @@
             "name": "app.jwt.keystore.password",
             "type": "java.lang.String",
             "description": "Password for the JWT keystore"
+        },
+        {
+            "name": "app.security.root.username",
+            "type": "java.lang.String",
+            "description": "Username for the root application user"
+        },
+        {
+            "name": "app.security.root.password",
+            "type": "java.lang.String",
+            "description": "Password for the root application user"
         }
     ]
 }

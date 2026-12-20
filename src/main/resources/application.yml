@@ -13,6 +13,10 @@ spring:
     jpa:
         hibernate:
             ddl-auto: create-drop
+        properties:
+            hibernate:
+                hbm2ddl:
+                    create_namespaces: true
         show-sql: true
     h2:
         console:
@@ -34,3 +38,7 @@ app:
             location: ${JWT_KEYSTORE:file:./config/jwt.p12}
             password: ${JWT_KEYSTORE_PASSWORD:changeit}
             alias: jwt
+    security:
+        root:
+            username: ${APP_SECURITY_ROOT_USERNAME:changeit}
+            password: ${APP_SECURITY_ROOT_PASSWORD:changeit}
