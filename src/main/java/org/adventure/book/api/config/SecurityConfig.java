@@ -16,6 +16,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
 import org.springframework.core.io.Resource;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
@@ -63,7 +64,13 @@ public class SecurityConfig {
   SecurityFilterChain apiChain(
       HttpSecurity http, JwtAuthenticationConverter jwtAuthenticationConverter) throws Exception {
     return http.authorizeHttpRequests(matcher ->
-            matcher.requestMatchers("/actuator/health").permitAll().anyRequest().authenticated())
+            matcher
+                .requestMatchers("/actuator/health")
+                .permitAll()
+                .requestMatchers(HttpMethod.POST, "/users")
+                .permitAll()
+                .anyRequest()
+                .authenticated())
         .httpBasic(Customizer.withDefaults())
         .oauth2ResourceServer(
             oauth2 -> oauth2.jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter)))
