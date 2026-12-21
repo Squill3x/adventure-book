@@ -19,7 +19,7 @@ import org.adventure.book.api.model.dto.BookResponse;
 import org.adventure.book.api.model.dto.BookUpdateRequest;
 import org.adventure.book.api.model.dto.SectionRequest;
 import org.adventure.book.api.model.entity.Book;
-import org.adventure.book.api.model.entity.DifficultyValue;
+import org.adventure.book.api.model.entity.Difficulty;
 import org.adventure.book.api.model.entity.Section;
 import org.adventure.book.api.model.entity.UserBookSection;
 import org.adventure.book.api.repository.BookRepository;
@@ -53,7 +53,7 @@ public class BookService {
 
   @Transactional(readOnly = true)
   public List<BookResponse> findAll(
-      String query, List<DifficultyValue> difficulties, List<String> tags) {
+      String query, List<Difficulty> difficulties, List<String> tags) {
     String text = query == null ? "" : query.strip().toLowerCase(); // Locale.ROOT
     List<String> normalizedTags =
         tags == null

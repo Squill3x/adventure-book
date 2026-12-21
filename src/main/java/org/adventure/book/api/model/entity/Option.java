@@ -47,7 +47,7 @@ public class Option {
   }
 
   public static Option from(
-      OptionRequest request, Function<String, ConsequenceTypeValue> consequenceTypes) {
+      OptionRequest request, Function<String, ConsequenceType> consequenceTypes) {
     return new Option(
         request.description(),
         request.gotoId(),

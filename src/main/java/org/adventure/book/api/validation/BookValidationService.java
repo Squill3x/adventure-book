@@ -7,11 +7,11 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import org.adventure.book.api.model.entity.Book;
-import org.adventure.book.api.model.entity.ConsequenceTypeValue;
-import org.adventure.book.api.model.entity.DifficultyValue;
+import org.adventure.book.api.model.entity.ConsequenceType;
+import org.adventure.book.api.model.entity.Difficulty;
 import org.adventure.book.api.model.entity.Option;
 import org.adventure.book.api.model.entity.Section;
-import org.adventure.book.api.model.entity.SectionTypeValue;
+import org.adventure.book.api.model.entity.SectionType;
 import org.adventure.book.api.repository.BookRepository;
 import org.adventure.book.api.repository.UserBookSectionRepository;
 import org.springframework.http.HttpStatus;
@@ -61,16 +61,16 @@ public class BookValidationService {
     }
   }
 
-  public DifficultyValue validateDifficulty(String code) {
-    return requireValue(DifficultyValue.class, code, "difficulty");
+  public Difficulty validateDifficulty(String code) {
+    return requireValue(Difficulty.class, code, "difficulty");
   }
 
-  public SectionTypeValue validateSectionType(String code) {
-    return requireValue(SectionTypeValue.class, code, "section type");
+  public SectionType validateSectionType(String code) {
+    return requireValue(SectionType.class, code, "section type");
   }
 
-  public ConsequenceTypeValue validateConsequenceType(String code) {
-    return requireValue(ConsequenceTypeValue.class, code, "consequence type");
+  public ConsequenceType validateConsequenceType(String code) {
+    return requireValue(ConsequenceType.class, code, "consequence type");
   }
 
   public Statistics validate(Book book) {
@@ -82,14 +82,14 @@ public class BookValidationService {
         throw invalid("Duplicate section id: " + section.id());
       }
 
-      if (section.type() == SectionTypeValue.BEGIN) {
+      if (section.type() == SectionType.BEGIN) {
         if (begin != null) {
           throw invalid("A book must have exactly one BEGIN section");
         }
         begin = section;
       }
 
-      if (section.type() == SectionTypeValue.END && !section.options().isEmpty()) {
+      if (section.type() == SectionType.END && !section.options().isEmpty()) {
         throw invalid("END sections cannot have options");
       }
     }
@@ -105,7 +105,7 @@ public class BookValidationService {
     int endings = 0;
     while (!stack.isEmpty()) {
       Section section = stack.pop();
-      if (section.type() == SectionTypeValue.END) {
+      if (section.type() == SectionType.END) {
         endings++;
       } else if (section.options().isEmpty()) {
         throw invalid("Reachable section " + section.id() + " must have an option");

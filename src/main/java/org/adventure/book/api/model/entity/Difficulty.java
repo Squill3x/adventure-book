@@ -1,6 +1,6 @@
 package org.adventure.book.api.model.entity;
 
-public enum DifficultyValue {
+public enum Difficulty {
   EASY,
   MEDIUM,
   HARD

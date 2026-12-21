@@ -49,14 +49,14 @@ public class Section {
   @Enumerated(EnumType.STRING)
   @JdbcTypeCode(SqlTypes.VARCHAR)
   @Column(nullable = false)
-  private SectionTypeValue type;
+  private SectionType type;
 
   @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
   @JoinColumn(name = "section_key", nullable = false)
   @OrderColumn(name = "option_order")
   private List<Option> options = new ArrayList<>();
 
-  public Section(String id, String title, String text, SectionTypeValue type) {
+  public Section(String id, String title, String text, SectionType type) {
     this.id = id;
     this.title = title;
     this.text = text;
@@ -65,8 +65,8 @@ public class Section {
 
   public static Section from(
       SectionRequest request,
-      SectionTypeValue type,
-      Function<String, ConsequenceTypeValue> consequenceTypes) {
+      SectionType type,
+      Function<String, ConsequenceType> consequenceTypes) {
     Section section = new Section(request.id(), request.title(), request.text(), type);
     section.updateFrom(request, type, consequenceTypes);
     return section;
@@ -74,8 +74,8 @@ public class Section {
 
   public void updateFrom(
       SectionRequest request,
-      SectionTypeValue type,
-      Function<String, ConsequenceTypeValue> consequenceTypes) {
+      SectionType type,
+      Function<String, ConsequenceType> consequenceTypes) {
     title = request.title();
     text = request.text();
     this.type = type;

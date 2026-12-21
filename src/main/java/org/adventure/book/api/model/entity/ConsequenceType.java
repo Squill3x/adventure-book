@@ -1,6 +1,6 @@
 package org.adventure.book.api.model.entity;
 
-public enum ConsequenceTypeValue {
+public enum ConsequenceType {
   LOSE_HEALTH,
   GAIN_HEALTH
 }

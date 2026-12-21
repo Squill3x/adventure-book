@@ -43,7 +43,7 @@ public class Book {
   @Enumerated(EnumType.STRING)
   @JdbcTypeCode(SqlTypes.VARCHAR)
   @Column(nullable = false)
-  private DifficultyValue difficulty;
+  private Difficulty difficulty;
 
   @Column(length = 10000)
   private String description;
@@ -72,7 +72,7 @@ public class Book {
   @OrderColumn(name = "section_order")
   private List<Section> sections = new ArrayList<>();
 
-  public Book(String id, String title, String author, DifficultyValue difficulty) {
+  public Book(String id, String title, String author, Difficulty difficulty) {
     this.id = id;
     this.title = title;
     this.author = author;

@@ -1,6 +1,6 @@
 package org.adventure.book.api.model.entity;
 
-public enum SectionTypeValue {
+public enum SectionType {
   BEGIN,
   NODE,
   END

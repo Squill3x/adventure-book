@@ -30,7 +30,7 @@ public class Consequence {
   @Enumerated(EnumType.STRING)
   @JdbcTypeCode(SqlTypes.VARCHAR)
   @Column(nullable = false)
-  private ConsequenceTypeValue type;
+  private ConsequenceType type;
 
   @Column(name = "effect_value", nullable = false)
   private String value;
@@ -38,14 +38,14 @@ public class Consequence {
   @Column(nullable = false, length = 10000)
   private String text;
 
-  public Consequence(ConsequenceTypeValue type, String value, String text) {
+  public Consequence(ConsequenceType type, String value, String text) {
     this.type = type;
     this.value = value;
     this.text = text;
   }
 
   public static Consequence from(
-      ConsequenceRequest request, Function<String, ConsequenceTypeValue> consequenceTypes) {
+      ConsequenceRequest request, Function<String, ConsequenceType> consequenceTypes) {
     return new Consequence(consequenceTypes.apply(request.type()), request.value(), request.text());
   }
 }
