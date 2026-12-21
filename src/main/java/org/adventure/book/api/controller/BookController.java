@@ -5,6 +5,7 @@ import java.util.List;
 import org.adventure.book.api.model.dto.BookCreateRequest;
 import org.adventure.book.api.model.dto.BookHealthResponse;
 import org.adventure.book.api.model.dto.BookResponse;
+import org.adventure.book.api.model.dto.BookSummaryResponse;
 import org.adventure.book.api.model.dto.BookUpdateRequest;
 import org.adventure.book.api.model.entity.Difficulty;
 import org.adventure.book.api.service.BookService;
@@ -34,7 +35,7 @@ public class BookController {
   }
 
   @GetMapping
-  public List<BookResponse> findAll(
+  public List<BookSummaryResponse> findAll(
       @RequestParam(required = false) String query,
       @RequestParam(required = false) List<Difficulty> difficulties,
       @RequestParam(required = false) List<String> tags) {

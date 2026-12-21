@@ -73,8 +73,6 @@ public class UserBookSectionService {
             .findById(username)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
 
-    Section section = section(book, sectionId);
-
     UserBookSection progress =
         userSections.findByUserUsernameAndBookId(username, bookId).orElse(null);
 
@@ -88,6 +86,7 @@ public class UserBookSectionService {
       return UserBookSectionResponse.from(userSections.saveAndFlush(progress));
     }
 
+    Section section = section(book, sectionId);
     BigInteger health = initialHealth;
 
     if (progress == null) {

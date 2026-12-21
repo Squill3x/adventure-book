@@ -16,12 +16,15 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import org.adventure.book.api.model.dto.BookCreateRequest;
 import org.adventure.book.api.model.dto.BookResponse;
+import org.adventure.book.api.model.dto.BookSummaryResponse;
 import org.adventure.book.api.model.dto.BookUpdateRequest;
 import org.adventure.book.api.model.dto.SectionRequest;
 import org.adventure.book.api.model.entity.Book;
 import org.adventure.book.api.model.entity.Difficulty;
 import org.adventure.book.api.model.entity.Section;
+import org.adventure.book.api.model.entity.SectionType;
 import org.adventure.book.api.model.entity.UserBookSection;
+import org.adventure.book.api.model.view.ProgressSummary;
 import org.adventure.book.api.repository.BookRepository;
 import org.adventure.book.api.repository.UserBookSectionRepository;
 import org.adventure.book.api.validation.BookValidationService;
@@ -52,7 +55,7 @@ public class BookService {
   }
 
   @Transactional(readOnly = true)
-  public List<BookResponse> findAll(
+  public List<BookSummaryResponse> findAll(
       String query, List<Difficulty> difficulties, List<String> tags) {
     String text = query == null ? "" : query.strip().toLowerCase(); // Locale.ROOT
     List<String> normalizedTags =
@@ -105,13 +108,25 @@ public class BookService {
 
     String username = SecurityContextHolder.getContext().getAuthentication().getName();
     List<String> bookIds = found.stream().map(Book::id).toList();
-    Map<String, Section> currentSections =
-        userSections.findByUserUsernameAndBookIdIn(username, bookIds).stream()
-            .collect(Collectors.toMap(progress -> progress.book().id(), UserBookSection::section));
+
+    Map<String, SectionType> currentTypes =
+        userSections.findProgress(username, bookIds).stream()
+            .collect(Collectors.toMap(ProgressSummary::bookId, ProgressSummary::sectionType));
 
     return found.stream()
-        .map(book -> response(book, Optional.ofNullable(currentSections.get(book.id()))))
+        .map(book ->
+            BookSummaryResponse.from(book, currentTypes.getOrDefault(book.id(), SectionType.BEGIN)))
         .toList();
+
+    // Map<String, Section> currentSections =
+    // userSections.findByUserUsernameAndBookIdIn(username, bookIds).stream()
+    // .collect(Collectors.toMap(progress -> progress.book().id(),
+    // UserBookSection::section));
+
+    // return found.stream()
+    // .map(book -> response(book,
+    // Optional.ofNullable(currentSections.get(book.id()))))
+    // .toList();
   }
 
   @Transactional(readOnly = true)
