@@ -110,6 +110,7 @@ public class BookService {
     Map<String, Section> currentSections =
         userSections.findByUserUsernameAndBookIdIn(username, bookIds).stream()
             .collect(Collectors.toMap(progress -> progress.book().id(), UserBookSection::section));
+
     return found.stream()
         .map(book -> response(book, Optional.ofNullable(currentSections.get(book.id()))))
         .toList();
@@ -154,6 +155,7 @@ public class BookService {
 
     entityManager.persist(book);
     books.flush();
+
     return response(book);
   }
 

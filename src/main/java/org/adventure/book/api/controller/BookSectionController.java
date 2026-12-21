@@ -46,7 +46,7 @@ public class BookSectionController {
       @PathVariable String bookId,
       @PathVariable String sectionId,
       @Valid @RequestBody UserBookSectionRequest request) {
-    return options.choose(bookId, sectionId, request.optionId());
+    return options.choice(bookId, sectionId, request.optionId());
   }
 
   @PostMapping

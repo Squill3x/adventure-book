@@ -1,6 +1,7 @@
 package org.adventure.book.api.service;
 
 import java.math.BigInteger;
+import org.adventure.book.api.model.dto.BookHealthResponse;
 import org.adventure.book.api.model.dto.UserBookSectionResponse;
 import org.adventure.book.api.model.entity.AppUser;
 import org.adventure.book.api.model.entity.Book;
@@ -14,6 +15,7 @@ import org.adventure.book.api.repository.UserBookSectionRepository;
 import org.adventure.book.api.validation.BookValidationService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -40,8 +42,26 @@ public class UserBookSectionService {
     this.initialHealth = initialHealth;
   }
 
+  @PreAuthorize("isAuthenticated()")
+  @Transactional(readOnly = true)
+  public BookHealthResponse findHealth(String bookId) {
+    if (!books.existsById(bookId)) {
+      throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Book not found");
+    }
+
+    String username = SecurityContextHolder.getContext().getAuthentication().getName();
+    BigInteger health =
+        userSections
+            .findByUserUsernameAndBookId(username, bookId)
+            .map(UserBookSection::health)
+            .orElse(initialHealth);
+
+    return new BookHealthResponse(health, initialHealth);
+  }
+
+  @PreAuthorize("isAuthenticated()")
   @Transactional
-  public UserBookSectionResponse choose(String bookId, String sectionId, Long optionId) {
+  public UserBookSectionResponse choice(String bookId, String sectionId, Long optionId) {
     String username = SecurityContextHolder.getContext().getAuthentication().getName();
 
     // Serialize choices with other choices and content edits for this book.
@@ -89,6 +109,8 @@ public class UserBookSectionService {
     for (Consequence consequence : option.consequences()) {
       BigInteger value;
 
+      // TODO: General purpose attribute name - attribute value, or even add effect -
+      // effect name ?, instead of health only
       try {
         value = new BigInteger(consequence.value());
       } catch (NumberFormatException ex) {
@@ -104,7 +126,7 @@ public class UserBookSectionService {
       health =
           switch (consequence.type().code()) {
             case "LOSE_HEALTH" -> health.subtract(value).max(BigInteger.ZERO);
-            case "GAIN_HEALTH" -> health.add(value);
+            case "GAIN_HEALTH" -> health.add(value).min(initialHealth);
             default ->
                 throw new ResponseStatusException(
                     HttpStatus.UNPROCESSABLE_CONTENT, "Unsupported consequence type");

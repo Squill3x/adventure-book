@@ -3,9 +3,11 @@ package org.adventure.book.api.controller;
 import jakarta.validation.Valid;
 import java.util.List;
 import org.adventure.book.api.model.dto.BookCreateRequest;
+import org.adventure.book.api.model.dto.BookHealthResponse;
 import org.adventure.book.api.model.dto.BookResponse;
 import org.adventure.book.api.model.dto.BookUpdateRequest;
 import org.adventure.book.api.service.BookService;
+import org.adventure.book.api.service.UserBookSectionService;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -23,9 +25,11 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/books")
 public class BookController {
   private final BookService books;
+  private final UserBookSectionService userBookSections;
 
-  public BookController(BookService books) {
+  public BookController(BookService books, UserBookSectionService userBookSections) {
     this.books = books;
+    this.userBookSections = userBookSections;
   }
 
   @GetMapping
@@ -39,6 +43,11 @@ public class BookController {
   @GetMapping("/{id}")
   public BookResponse findById(@PathVariable String id) {
     return books.findById(id);
+  }
+
+  @GetMapping("/{id}/health")
+  public BookHealthResponse health(@PathVariable String id) {
+    return userBookSections.findHealth(id);
   }
 
   @PostMapping
