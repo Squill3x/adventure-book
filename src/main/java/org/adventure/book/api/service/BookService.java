@@ -19,6 +19,7 @@ import org.adventure.book.api.model.dto.BookResponse;
 import org.adventure.book.api.model.dto.BookUpdateRequest;
 import org.adventure.book.api.model.dto.SectionRequest;
 import org.adventure.book.api.model.entity.Book;
+import org.adventure.book.api.model.entity.DifficultyValue;
 import org.adventure.book.api.model.entity.Section;
 import org.adventure.book.api.model.entity.UserBookSection;
 import org.adventure.book.api.repository.BookRepository;
@@ -51,11 +52,8 @@ public class BookService {
   }
 
   @Transactional(readOnly = true)
-  public List<BookResponse> findAll(String query, List<String> difficulties, List<String> tags) {
-    if (difficulties != null) {
-      difficulties.forEach(validation::validateDifficulty);
-    }
-
+  public List<BookResponse> findAll(
+      String query, List<DifficultyValue> difficulties, List<String> tags) {
     String text = query == null ? "" : query.strip().toLowerCase(); // Locale.ROOT
     List<String> normalizedTags =
         tags == null
@@ -82,7 +80,7 @@ public class BookService {
           }
 
           if (difficulties != null && !difficulties.isEmpty()) {
-            predicates.add(root.get("difficulty").get("code").in(difficulties));
+            predicates.add(root.get("difficulty").in(difficulties));
           }
 
           for (String tag : normalizedTags) {
@@ -128,6 +126,10 @@ public class BookService {
   @PreAuthorize("hasRole('ADMIN')")
   @Transactional
   public BookResponse create(BookCreateRequest request) {
+    return createBook(request);
+  }
+
+  BookResponse createBook(BookCreateRequest request) {
     validation.validateNewId(request.id());
     validation.validateNewTitle(request.title());
 
@@ -151,9 +153,11 @@ public class BookService {
                 validation::validateConsequenceType))
         .forEach(book.sections()::add);
 
-    validation.validate(book);
+    BookValidationService.Statistics graph = validation.validate(book);
 
     entityManager.persist(book);
+    books.flush();
+    book.updateGraph(graph.begin(), graph.chapters(), graph.endings());
     books.flush();
 
     return response(book);
@@ -172,6 +176,10 @@ public class BookService {
         if (!replacementIds.contains(section.id())) {
           validation.validateSectionCanBeDeleted(section);
         }
+      }
+      if (!replacementIds.contains(book.begin().id())) {
+        book.clearBegin();
+        books.flush();
       }
     }
 
@@ -212,7 +220,11 @@ public class BookService {
       book.sections().addAll(replacement);
     }
 
-    validation.validate(book);
+    if (request.sections() != null) {
+      BookValidationService.Statistics graph = validation.validate(book);
+      books.flush();
+      book.updateGraph(graph.begin(), graph.chapters(), graph.endings());
+    }
     books.flush();
 
     return response(book);
@@ -223,6 +235,8 @@ public class BookService {
   public void delete(String id) {
     Book book = findForUpdate(id);
     validation.validateBookCanBeDeleted(book);
+    book.clearBegin();
+    books.flush();
     books.delete(book);
   }
 
@@ -231,9 +245,7 @@ public class BookService {
   }
 
   private BookResponse response(Book book, Optional<Section> current) {
-    BookValidationService.Statistics graph = validation.validate(book);
-    return BookResponse.from(
-        book, current.orElse(graph.begin()), graph.chapters(), graph.endings());
+    return BookResponse.from(book, current.orElseGet(book::begin));
   }
 
   private Book find(String id) {

@@ -10,7 +10,7 @@ public record SectionResponse(
         section.id(),
         section.title(),
         section.text(),
-        section.type().code(),
+        section.type().name(),
         section.options().stream().map(OptionResponse::from).toList());
   }
 }

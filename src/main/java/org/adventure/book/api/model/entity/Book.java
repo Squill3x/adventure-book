@@ -5,8 +5,9 @@ import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
-import jakarta.persistence.ForeignKey;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
@@ -19,6 +20,8 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 @Entity
 @Table(schema = "book", name = "books")
@@ -37,16 +40,26 @@ public class Book {
   @Column(nullable = false)
   private String author;
 
-  @ManyToOne(fetch = FetchType.LAZY, optional = false)
-  @JoinColumn(
-      name = "difficulty",
-      referencedColumnName = "code",
-      nullable = false,
-      foreignKey = @ForeignKey(name = "fk_books_difficulty"))
+  @Enumerated(EnumType.STRING)
+  @JdbcTypeCode(SqlTypes.VARCHAR)
+  @Column(nullable = false)
   private DifficultyValue difficulty;
 
   @Column(length = 10000)
   private String description;
+
+  @ManyToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = "begin_section_key")
+  @Setter(AccessLevel.NONE)
+  private Section begin;
+
+  @Column(nullable = false)
+  @Setter(AccessLevel.NONE)
+  private int chapters;
+
+  @Column(nullable = false)
+  @Setter(AccessLevel.NONE)
+  private int endings;
 
   @ElementCollection
   @CollectionTable(schema = "book", name = "book_tags", joinColumns = @JoinColumn(name = "book_id"))
@@ -64,5 +77,15 @@ public class Book {
     this.title = title;
     this.author = author;
     this.difficulty = difficulty;
+  }
+
+  public void updateGraph(Section begin, int chapters, int endings) {
+    this.begin = begin;
+    this.chapters = chapters;
+    this.endings = endings;
+  }
+
+  public void clearBegin() {
+    begin = null;
   }
 }

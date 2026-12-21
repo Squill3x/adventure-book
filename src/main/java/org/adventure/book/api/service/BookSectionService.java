@@ -43,7 +43,9 @@ public class BookSectionService {
             validation.validateSectionType(request.type()),
             validation::validateConsequenceType);
     book.sections().add(section);
-    validation.validate(book);
+    BookValidationService.Statistics graph = validation.validate(book);
+    books.flush();
+    book.updateGraph(graph.begin(), graph.chapters(), graph.endings());
     books.flush();
     return SectionResponse.from(section);
   }
@@ -58,7 +60,9 @@ public class BookSectionService {
         request,
         validation.validateSectionType(request.type()),
         validation::validateConsequenceType);
-    validation.validate(book);
+    BookValidationService.Statistics graph = validation.validate(book);
+    books.flush();
+    book.updateGraph(graph.begin(), graph.chapters(), graph.endings());
     books.flush();
     return SectionResponse.from(section);
   }
@@ -69,8 +73,14 @@ public class BookSectionService {
     Book book = findForUpdate(bookId);
     Section section = section(book, id);
     validation.validateSectionCanBeDeleted(section);
+    if (section.key().equals(book.begin().key())) {
+      book.clearBegin();
+      books.flush();
+    }
     book.sections().remove(section);
-    validation.validate(book);
+    BookValidationService.Statistics graph = validation.validate(book);
+    books.flush();
+    book.updateGraph(graph.begin(), graph.chapters(), graph.endings());
     books.flush();
   }
 

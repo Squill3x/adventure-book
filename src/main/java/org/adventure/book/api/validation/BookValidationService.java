@@ -1,6 +1,5 @@
 package org.adventure.book.api.validation;
 
-import jakarta.persistence.EntityManager;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.HashMap;
@@ -23,13 +22,10 @@ import org.springframework.web.server.ResponseStatusException;
 public class BookValidationService {
   private final BookRepository books;
   private final UserBookSectionRepository userSections;
-  private final EntityManager entityManager;
 
-  public BookValidationService(
-      BookRepository books, UserBookSectionRepository userSections, EntityManager entityManager) {
+  public BookValidationService(BookRepository books, UserBookSectionRepository userSections) {
     this.books = books;
     this.userSections = userSections;
-    this.entityManager = entityManager;
   }
 
   public record Statistics(Section begin, int chapters, int endings) {}
@@ -66,15 +62,15 @@ public class BookValidationService {
   }
 
   public DifficultyValue validateDifficulty(String code) {
-    return requireLookup(DifficultyValue.class, code, "difficulty");
+    return requireValue(DifficultyValue.class, code, "difficulty");
   }
 
   public SectionTypeValue validateSectionType(String code) {
-    return requireLookup(SectionTypeValue.class, code, "section type");
+    return requireValue(SectionTypeValue.class, code, "section type");
   }
 
   public ConsequenceTypeValue validateConsequenceType(String code) {
-    return requireLookup(ConsequenceTypeValue.class, code, "consequence type");
+    return requireValue(ConsequenceTypeValue.class, code, "consequence type");
   }
 
   public Statistics validate(Book book) {
@@ -86,14 +82,14 @@ public class BookValidationService {
         throw invalid("Duplicate section id: " + section.id());
       }
 
-      if (SectionTypeValue.BEGIN.equals(section.type().code())) {
+      if (section.type() == SectionTypeValue.BEGIN) {
         if (begin != null) {
           throw invalid("A book must have exactly one BEGIN section");
         }
         begin = section;
       }
 
-      if (SectionTypeValue.END.equals(section.type().code()) && !section.options().isEmpty()) {
+      if (section.type() == SectionTypeValue.END && !section.options().isEmpty()) {
         throw invalid("END sections cannot have options");
       }
     }
@@ -109,7 +105,7 @@ public class BookValidationService {
     int endings = 0;
     while (!stack.isEmpty()) {
       Section section = stack.pop();
-      if (SectionTypeValue.END.equals(section.type().code())) {
+      if (section.type() == SectionTypeValue.END) {
         endings++;
       } else if (section.options().isEmpty()) {
         throw invalid("Reachable section " + section.id() + " must have an option");
@@ -134,17 +130,16 @@ public class BookValidationService {
     return new Statistics(begin, visited.size(), endings);
   }
 
-  private <T> T requireLookup(Class<T> entityType, String code, String description) {
+  private <T extends Enum<T>> T requireValue(Class<T> enumType, String code, String description) {
     if (code == null || code.isBlank() || code.length() > 255) {
       throw invalid("Invalid " + description);
     }
 
-    T value = entityManager.find(entityType, code);
-    if (value == null) {
+    try {
+      return Enum.valueOf(enumType, code);
+    } catch (IllegalArgumentException ex) {
       throw invalid("Invalid " + description + ": " + code);
     }
-
-    return value;
   }
 
   private static ResponseStatusException invalid(String message) {

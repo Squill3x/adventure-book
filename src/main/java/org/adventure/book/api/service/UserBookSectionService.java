@@ -12,7 +12,6 @@ import org.adventure.book.api.model.entity.UserBookSection;
 import org.adventure.book.api.repository.AppUserRepository;
 import org.adventure.book.api.repository.BookRepository;
 import org.adventure.book.api.repository.UserBookSectionRepository;
-import org.adventure.book.api.validation.BookValidationService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -28,19 +27,16 @@ public class UserBookSectionService {
   private final BookRepository books;
   private final AppUserRepository users;
   private final UserBookSectionRepository userSections;
-  private final BookValidationService validation;
   private final BigInteger initialHealth;
 
   public UserBookSectionService(
       BookRepository books,
       AppUserRepository users,
       UserBookSectionRepository userSections,
-      BookValidationService validation,
       @Value("${app.book.initial-health}") BigInteger initialHealth) {
     this.books = books;
     this.users = users;
     this.userSections = userSections;
-    this.validation = validation;
     this.initialHealth = initialHealth;
   }
 
@@ -83,7 +79,7 @@ public class UserBookSectionService {
         userSections.findByUserUsernameAndBookId(username, bookId).orElse(null);
 
     if (optionId != null && optionId == RESTART_OPTION_ID) {
-      Section begin = validation.validate(book).begin();
+      Section begin = book.begin();
       if (progress == null) {
         progress = new UserBookSection(user, book, begin, initialHealth);
       } else {
@@ -95,7 +91,7 @@ public class UserBookSectionService {
     BigInteger health = initialHealth;
 
     if (progress == null) {
-      if (!validation.validate(book).begin().key().equals(section.key())) {
+      if (!book.begin().key().equals(section.key())) {
         throw conflict("The first choice must be in the BEGIN section");
       }
     } else {
@@ -136,12 +132,9 @@ public class UserBookSectionService {
       }
 
       health =
-          switch (consequence.type().code()) {
-            case "LOSE_HEALTH" -> health.subtract(value).max(BigInteger.ZERO);
-            case "GAIN_HEALTH" -> health.add(value).min(initialHealth);
-            default ->
-                throw new ResponseStatusException(
-                    HttpStatus.UNPROCESSABLE_CONTENT, "Unsupported consequence type");
+          switch (consequence.type()) {
+            case LOSE_HEALTH -> health.subtract(value).max(BigInteger.ZERO);
+            case GAIN_HEALTH -> health.add(value).min(initialHealth);
           };
     }
 

@@ -16,9 +16,12 @@ spring:
             ddl-auto: create-drop
         properties:
             hibernate:
+                default_batch_fetch_size: 50
+                generate_statistics: true
                 hbm2ddl:
                     create_namespaces: true
         show-sql: true
+        open-in-view: false
     sql:
         init:
             mode: always
@@ -35,6 +38,7 @@ management:
 logging:
     level:
         org.springframework.security: TRACE
+        org.hibernate.stat: DEBUG
 
 app:
     jwt:

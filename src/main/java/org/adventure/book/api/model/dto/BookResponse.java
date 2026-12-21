@@ -15,15 +15,15 @@ public record BookResponse(
     String description,
     List<String> tags) {
 
-  public static BookResponse from(Book book, Section begin, int chapters, int endings) {
+  public static BookResponse from(Book book, Section begin) {
     return new BookResponse(
         book.id(),
         book.title(),
         book.author(),
-        book.difficulty().code(),
+        book.difficulty().name(),
         SectionResponse.from(begin),
-        chapters,
-        endings,
+        book.chapters(),
+        book.endings(),
         book.description(),
         List.copyOf(book.tags()));
   }

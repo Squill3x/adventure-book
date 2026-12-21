@@ -6,6 +6,7 @@ import org.adventure.book.api.model.dto.BookCreateRequest;
 import org.adventure.book.api.model.dto.BookHealthResponse;
 import org.adventure.book.api.model.dto.BookResponse;
 import org.adventure.book.api.model.dto.BookUpdateRequest;
+import org.adventure.book.api.model.entity.DifficultyValue;
 import org.adventure.book.api.service.BookService;
 import org.adventure.book.api.service.UserBookSectionService;
 import org.springframework.http.HttpStatus;
@@ -35,7 +36,7 @@ public class BookController {
   @GetMapping
   public List<BookResponse> findAll(
       @RequestParam(required = false) String query,
-      @RequestParam(required = false) List<String> difficulties,
+      @RequestParam(required = false) List<DifficultyValue> difficulties,
       @RequestParam(required = false) List<String> tags) {
     return books.findAll(query, difficulties, tags);
   }
