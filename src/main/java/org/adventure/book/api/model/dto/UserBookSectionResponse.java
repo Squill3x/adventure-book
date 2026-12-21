@@ -10,6 +10,14 @@ public record UserBookSectionResponse(
     BigInteger health,
     List<ConsequenceResponse> consequences,
     SectionResponse section) {
+  public static UserBookSectionResponse from(UserBookSection progress) {
+    return new UserBookSectionResponse(
+        progress.book().id(),
+        progress.health(),
+        List.of(),
+        SectionResponse.from(progress.section()));
+  }
+
   public static UserBookSectionResponse from(UserBookSection progress, Option option) {
     return new UserBookSectionResponse(
         progress.book().id(),

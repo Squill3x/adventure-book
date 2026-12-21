@@ -23,6 +23,8 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class UserBookSectionService {
+  private static final long RESTART_OPTION_ID = -1;
+
   private final BookRepository books;
   private final AppUserRepository users;
   private final UserBookSectionRepository userSections;
@@ -79,6 +81,16 @@ public class UserBookSectionService {
 
     UserBookSection progress =
         userSections.findByUserUsernameAndBookId(username, bookId).orElse(null);
+
+    if (optionId != null && optionId == RESTART_OPTION_ID) {
+      Section begin = validation.validate(book).begin();
+      if (progress == null) {
+        progress = new UserBookSection(user, book, begin, initialHealth);
+      } else {
+        progress.advanceTo(begin, initialHealth);
+      }
+      return UserBookSectionResponse.from(userSections.saveAndFlush(progress));
+    }
 
     BigInteger health = initialHealth;
 
