@@ -14,7 +14,7 @@
 
 	<groupId>org.adventure.book</groupId>
 	<artifactId>api</artifactId>
-	<version>0.0.1-SNAPSHOT</version>
+	<version>v0.1.0</version> <!-- cz-version -->
 
 	<name>api</name>
 	<description />
