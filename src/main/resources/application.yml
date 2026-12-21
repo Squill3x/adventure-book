@@ -41,12 +41,12 @@ logging:
         org.hibernate.stat: DEBUG
 
 app:
-    jwt:
-        keystore:
-            location: ${JWT_KEYSTORE:file:./config/jwt.p12}
-            password: ${JWT_KEYSTORE_PASSWORD:changeit}
-            alias: jwt
     security:
+        jwt:
+            keystore:
+                location: ${JWT_KEYSTORE:classpath:./config/jwt.p12}
+                password: ${JWT_KEYSTORE_PASSWORD:changeit}
+                alias: jwt
         root:
             username: ${APP_SECURITY_ROOT_USERNAME:changeit}
             password: ${APP_SECURITY_ROOT_PASSWORD:changeit}
