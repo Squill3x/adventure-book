@@ -1,31 +1,32 @@
 package org.adventure.book.api.model.entity;
 
-import org.adventure.book.api.service.UserService;
+import java.util.Set;
+import org.adventure.book.api.repository.AppUserRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.stereotype.Component;
 
 @Component
-public class RootAppUser implements ApplicationRunner {
+public class AppRootUser implements ApplicationRunner {
 
-  private final UserService userService;
+  private final AppUserRepository userRepository;
   private final String rootUsername;
   private final String rootPassword;
 
-  public RootAppUser(
-      UserService userService,
+  public AppRootUser(
+      AppUserRepository userRepository,
       @Value("${app.security.root.username}") String rootUsername,
       @Value("${app.security.root.password}") String rootPassword) {
-    this.userService = userService;
+    this.userRepository = userRepository;
     this.rootUsername = rootUsername;
     this.rootPassword = rootPassword;
   }
 
   @Override
   public void run(ApplicationArguments args) throws Exception {
-    if (!userService.exists(rootUsername)) {
-      userService.createUser(rootUsername, rootPassword);
+    if (!userRepository.findById(rootUsername).isPresent()) {
+      userRepository.save(new AppUser(rootUsername, rootPassword, Set.of("ROLE_ADMIN")));
     }
   }
 }
