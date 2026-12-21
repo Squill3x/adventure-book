@@ -44,7 +44,7 @@ app:
     security:
         jwt:
             keystore:
-                location: ${JWT_KEYSTORE:classpath:./config/jwt.p12}
+                location: ${JWT_KEYSTORE:classpath:jwt.p12}
                 password: ${JWT_KEYSTORE_PASSWORD:changeit}
                 alias: jwt
         root:
