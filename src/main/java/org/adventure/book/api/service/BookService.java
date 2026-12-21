@@ -138,6 +138,11 @@ public class BookService {
     return response(book, current);
   }
 
+  @Transactional(readOnly = true)
+  public List<String> findAllTags() {
+    return books.findAllTags();
+  }
+
   @PreAuthorize("hasRole('ADMIN')")
   @Transactional
   public BookResponse create(BookCreateRequest request) {

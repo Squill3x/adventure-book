@@ -47,6 +47,11 @@ public class BookController {
     return books.findById(id);
   }
 
+  @GetMapping("/tags")
+  public List<String> tags() {
+    return books.findAllTags();
+  }
+
   @GetMapping("/{id}/health")
   public BookHealthResponse health(@PathVariable String id) {
     return userBookSections.findHealth(id);
