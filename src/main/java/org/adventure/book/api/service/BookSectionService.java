@@ -54,7 +54,6 @@ public class BookSectionService {
     validation.validateSectionId(id, request.id());
     Book book = findForUpdate(bookId);
     BookSection section = section(book, id);
-    validation.validateSectionOptionsCanBeReplaced(section);
     section.updateFrom(
         request,
         validation.validateSectionType(request.type()),

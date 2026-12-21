@@ -1,16 +1,16 @@
 package org.adventure.book.api.service;
 
 import java.math.BigInteger;
-import org.adventure.book.api.model.dto.UserBookChoiceResponse;
+import org.adventure.book.api.model.dto.UserBookSectionResponse;
 import org.adventure.book.api.model.entity.AppUser;
 import org.adventure.book.api.model.entity.Book;
 import org.adventure.book.api.model.entity.BookSection;
 import org.adventure.book.api.model.entity.SectionOption;
 import org.adventure.book.api.model.entity.SectionOptionConsequence;
-import org.adventure.book.api.model.entity.UserBookChoice;
+import org.adventure.book.api.model.entity.UserBookSection;
 import org.adventure.book.api.repository.AppUserRepository;
 import org.adventure.book.api.repository.BookRepository;
-import org.adventure.book.api.repository.UserBookChoiceRepository;
+import org.adventure.book.api.repository.UserBookSectionRepository;
 import org.adventure.book.api.validation.BookValidationService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -20,28 +20,28 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 @Service
-public class UserBookChoiceService {
+public class UserBookSectionService {
   private final BookRepository books;
   private final AppUserRepository users;
-  private final UserBookChoiceRepository healthHistory;
+  private final UserBookSectionRepository userSections;
   private final BookValidationService validation;
   private final BigInteger initialHealth;
 
-  public UserBookChoiceService(
+  public UserBookSectionService(
       BookRepository books,
       AppUserRepository users,
-      UserBookChoiceRepository choiceHistory,
+      UserBookSectionRepository userSections,
       BookValidationService validation,
       @Value("${app.book.initial-health}") BigInteger initialHealth) {
     this.books = books;
     this.users = users;
-    this.healthHistory = choiceHistory;
+    this.userSections = userSections;
     this.validation = validation;
     this.initialHealth = initialHealth;
   }
 
   @Transactional
-  public UserBookChoiceResponse choose(String bookId, String sectionId, Long optionId) {
+  public UserBookSectionResponse choose(String bookId, String sectionId, Long optionId) {
     String username = SecurityContextHolder.getContext().getAuthentication().getName();
 
     // Serialize choices with other choices and content edits for this book.
@@ -57,33 +57,25 @@ public class UserBookChoiceService {
 
     BookSection section = section(book, sectionId);
 
-    UserBookChoice previous =
-        healthHistory
-            .findFirstByUserUsernameAndBookIdOrderByStepDesc(username, bookId)
-            .orElse(null);
+    UserBookSection progress =
+        userSections.findByUserUsernameAndBookId(username, bookId).orElse(null);
 
     BigInteger health = initialHealth;
-    long step = 1;
 
-    if (previous == null) {
+    if (progress == null) {
       if (!validation.validate(book).begin().key().equals(section.key())) {
         throw conflict("The first choice must be in the BEGIN section");
       }
     } else {
-      if (previous.health().signum() == 0) {
+      if (progress.health().signum() == 0) {
         throw conflict("No choices are allowed when health is zero");
       }
 
-      if (!previous.nextSection().key().equals(section.key())) {
+      if (!progress.section().key().equals(section.key())) {
         throw conflict("The choice must be in the current section");
       }
 
-      if (previous.step() == Long.MAX_VALUE) {
-        throw conflict("The maximum number of steps has been reached");
-      }
-
-      health = previous.health();
-      step = previous.step() + 1;
+      health = progress.health();
     }
 
     SectionOption option =
@@ -119,10 +111,13 @@ public class UserBookChoiceService {
           };
     }
 
-    UserBookChoice record =
-        new UserBookChoice(user, book, section, option, nextSection, step, health);
+    if (progress == null) {
+      progress = new UserBookSection(user, book, nextSection, health);
+    } else {
+      progress.advanceTo(nextSection, health);
+    }
 
-    return UserBookChoiceResponse.from(healthHistory.saveAndFlush(record));
+    return UserBookSectionResponse.from(userSections.saveAndFlush(progress), option);
   }
 
   private BookSection section(Book book, String id) {

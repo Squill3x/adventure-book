@@ -5,9 +5,9 @@ import java.util.List;
 import org.adventure.book.api.model.dto.BookSectionRequest;
 import org.adventure.book.api.model.dto.BookSectionResponse;
 import org.adventure.book.api.model.dto.UserBookChoiceRequest;
-import org.adventure.book.api.model.dto.UserBookChoiceResponse;
+import org.adventure.book.api.model.dto.UserBookSectionResponse;
 import org.adventure.book.api.service.BookSectionService;
-import org.adventure.book.api.service.UserBookChoiceService;
+import org.adventure.book.api.service.UserBookSectionService;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -24,9 +24,9 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/books/{bookId}/sections")
 public class BookSectionController {
   private final BookSectionService sections;
-  private final UserBookChoiceService options;
+  private final UserBookSectionService options;
 
-  public BookSectionController(BookSectionService sections, UserBookChoiceService options) {
+  public BookSectionController(BookSectionService sections, UserBookSectionService options) {
     this.sections = sections;
     this.options = options;
   }
@@ -42,7 +42,7 @@ public class BookSectionController {
   }
 
   @PostMapping("/{sectionId}/choice")
-  public UserBookChoiceResponse choice(
+  public UserBookSectionResponse choice(
       @PathVariable String bookId,
       @PathVariable String sectionId,
       @Valid @RequestBody UserBookChoiceRequest request) {

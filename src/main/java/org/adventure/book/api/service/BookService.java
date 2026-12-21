@@ -11,6 +11,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 import org.adventure.book.api.model.dto.BookCreateRequest;
@@ -19,11 +20,14 @@ import org.adventure.book.api.model.dto.BookSectionRequest;
 import org.adventure.book.api.model.dto.UpdateBookRequest;
 import org.adventure.book.api.model.entity.Book;
 import org.adventure.book.api.model.entity.BookSection;
+import org.adventure.book.api.model.entity.UserBookSection;
 import org.adventure.book.api.repository.BookRepository;
+import org.adventure.book.api.repository.UserBookSectionRepository;
 import org.adventure.book.api.validation.BookValidationService;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -31,12 +35,17 @@ import org.springframework.web.server.ResponseStatusException;
 @Service
 public class BookService {
   private final BookRepository books;
+  private final UserBookSectionRepository userSections;
   private final BookValidationService validation;
   private final EntityManager entityManager;
 
   public BookService(
-      BookRepository books, BookValidationService validation, EntityManager entityManager) {
+      BookRepository books,
+      UserBookSectionRepository userSections,
+      BookValidationService validation,
+      EntityManager entityManager) {
     this.books = books;
+    this.userSections = userSections;
     this.validation = validation;
     this.entityManager = entityManager;
   }
@@ -91,12 +100,28 @@ public class BookService {
           return builder.and(predicates.toArray(Predicate[]::new));
         };
 
-    return books.findAll(filters).stream().map(this::response).toList();
+    List<Book> found = books.findAll(filters);
+    if (found.isEmpty()) {
+      return List.of();
+    }
+
+    String username = SecurityContextHolder.getContext().getAuthentication().getName();
+    List<String> bookIds = found.stream().map(Book::id).toList();
+    Map<String, BookSection> currentSections =
+        userSections.findByUserUsernameAndBookIdIn(username, bookIds).stream()
+            .collect(Collectors.toMap(progress -> progress.book().id(), UserBookSection::section));
+    return found.stream()
+        .map(book -> response(book, Optional.ofNullable(currentSections.get(book.id()))))
+        .toList();
   }
 
   @Transactional(readOnly = true)
   public BookResponse findById(String id) {
-    return response(find(id));
+    Book book = find(id);
+    String username = SecurityContextHolder.getContext().getAuthentication().getName();
+    Optional<BookSection> current =
+        userSections.findByUserUsernameAndBookId(username, id).map(UserBookSection::section);
+    return response(book, current);
   }
 
   @PreAuthorize("hasRole('ADMIN')")
@@ -142,9 +167,7 @@ public class BookService {
           request.sections().stream().map(BookSectionRequest::id).collect(Collectors.toSet());
 
       for (BookSection section : book.sections()) {
-        if (replacementIds.contains(section.id())) {
-          validation.validateSectionOptionsCanBeReplaced(section);
-        } else {
+        if (!replacementIds.contains(section.id())) {
           validation.validateSectionCanBeDeleted(section);
         }
       }
@@ -189,6 +212,7 @@ public class BookService {
 
     validation.validate(book);
     books.flush();
+
     return response(book);
   }
 
@@ -201,8 +225,13 @@ public class BookService {
   }
 
   private BookResponse response(Book book) {
+    return response(book, Optional.empty());
+  }
+
+  private BookResponse response(Book book, Optional<BookSection> current) {
     BookValidationService.Statistics graph = validation.validate(book);
-    return BookResponse.from(book, graph.begin(), graph.chapters(), graph.endings());
+    return BookResponse.from(
+        book, current.orElse(graph.begin()), graph.chapters(), graph.endings());
   }
 
   private Book find(String id) {

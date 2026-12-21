@@ -18,11 +18,11 @@ import lombok.NoArgsConstructor;
 @Entity
 @Table(
     schema = "book",
-    name = "user_book_choice",
-    uniqueConstraints = @UniqueConstraint(columnNames = {"username", "book_id", "step_number"}))
+    name = "user_book_section",
+    uniqueConstraints = @UniqueConstraint(columnNames = {"username", "book_id"}))
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class UserBookChoice {
+public class UserBookSection {
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
   private Long id;
@@ -39,34 +39,18 @@ public class UserBookChoice {
   @JoinColumn(name = "section_key", nullable = false)
   private BookSection section;
 
-  @ManyToOne(fetch = FetchType.LAZY, optional = false)
-  @JoinColumn(name = "option_id", nullable = false)
-  private SectionOption option;
-
-  @ManyToOne(fetch = FetchType.LAZY, optional = false)
-  @JoinColumn(name = "next_section_key", nullable = false)
-  private BookSection nextSection;
-
-  @Column(name = "step_number", nullable = false)
-  private long step;
-
   @Column(nullable = false, columnDefinition = "numeric")
   private BigInteger health;
 
-  public UserBookChoice(
-      AppUser user,
-      Book book,
-      BookSection section,
-      SectionOption option,
-      BookSection nextSection,
-      long step,
-      BigInteger health) {
+  public UserBookSection(AppUser user, Book book, BookSection section, BigInteger health) {
     this.user = user;
     this.book = book;
     this.section = section;
-    this.option = option;
-    this.nextSection = nextSection;
-    this.step = step;
+    this.health = health;
+  }
+
+  public void advanceTo(BookSection section, BigInteger health) {
+    this.section = section;
     this.health = health;
   }
 }

@@ -14,7 +14,7 @@ import org.adventure.book.api.model.entity.DifficultyValue;
 import org.adventure.book.api.model.entity.SectionOption;
 import org.adventure.book.api.model.entity.SectionTypeValue;
 import org.adventure.book.api.repository.BookRepository;
-import org.adventure.book.api.repository.UserBookChoiceRepository;
+import org.adventure.book.api.repository.UserBookSectionRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -22,13 +22,13 @@ import org.springframework.web.server.ResponseStatusException;
 @Service
 public class BookValidationService {
   private final BookRepository books;
-  private final UserBookChoiceRepository healthHistory;
+  private final UserBookSectionRepository userSections;
   private final EntityManager entityManager;
 
   public BookValidationService(
-      BookRepository books, UserBookChoiceRepository healthHistory, EntityManager entityManager) {
+      BookRepository books, UserBookSectionRepository userSections, EntityManager entityManager) {
     this.books = books;
-    this.healthHistory = healthHistory;
+    this.userSections = userSections;
     this.entityManager = entityManager;
   }
 
@@ -53,22 +53,15 @@ public class BookValidationService {
   }
 
   public void validateBookCanBeDeleted(Book book) {
-    if (healthHistory.existsByBookId(book.id())) {
-      throw new ResponseStatusException(HttpStatus.CONFLICT, "Book has choice history");
-    }
-  }
-
-  public void validateSectionOptionsCanBeReplaced(BookSection section) {
-    if (healthHistory.existsBySectionKey(section.key())) {
-      throw new ResponseStatusException(HttpStatus.CONFLICT, "Section has choice history");
+    if (userSections.existsByBookId(book.id())) {
+      throw new ResponseStatusException(HttpStatus.CONFLICT, "Book has user progress");
     }
   }
 
   public void validateSectionCanBeDeleted(BookSection section) {
-    if (healthHistory.existsBySectionKey(section.key())
-        || healthHistory.existsByNextSectionKey(section.key())) {
+    if (userSections.existsBySectionKey(section.key())) {
       throw new ResponseStatusException(
-          HttpStatus.CONFLICT, "Section is referenced by choice history");
+          HttpStatus.CONFLICT, "Section is referenced by user progress");
     }
   }
 
