@@ -90,9 +90,9 @@ public class SecurityConfig {
 
   @Bean
   KeyPair jwtKeyPair(
-      @Value("${app.jwt.keystore.location}") Resource location,
-      @Value("${app.jwt.keystore.password}") String password,
-      @Value("${app.jwt.keystore.alias}") String alias)
+      @Value("${app.security.jwt.keystore.location}") Resource location,
+      @Value("${app.security.jwt.keystore.password}") String password,
+      @Value("${app.security.jwt.keystore.alias}") String alias)
       throws Exception {
     char[] passwordChars = password.toCharArray();
     KeyStore keyStore = KeyStore.getInstance("PKCS12");
