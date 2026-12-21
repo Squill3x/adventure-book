@@ -7,7 +7,8 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.util.List;
 
-public record CreateBookRequest(
+public record BookCreateRequest(
+    @NotBlank @Size(max = 255) String id,
     @NotBlank @Size(max = 255) String title,
     @NotBlank @Size(max = 255) String author,
     @NotBlank @Size(max = 255) String difficulty,

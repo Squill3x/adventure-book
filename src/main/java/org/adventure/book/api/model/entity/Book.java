@@ -28,6 +28,10 @@ import lombok.Setter;
 public class Book {
   @Id
   @Column(length = 255)
+  @Setter(AccessLevel.NONE)
+  private String id;
+
+  @Column(nullable = false, unique = true)
   private String title;
 
   @Column(nullable = false)
@@ -55,7 +59,8 @@ public class Book {
   @OrderColumn(name = "section_order")
   private List<BookSection> sections = new ArrayList<>();
 
-  public Book(String title, String author, DifficultyValue difficulty) {
+  public Book(String id, String title, String author, DifficultyValue difficulty) {
+    this.id = id;
     this.title = title;
     this.author = author;
     this.difficulty = difficulty;

@@ -26,7 +26,7 @@ public class AppRootUser implements ApplicationRunner {
   @Override
   public void run(ApplicationArguments args) throws Exception {
     if (!userRepository.findById(rootUsername).isPresent()) {
-      userRepository.save(new AppUser(rootUsername, rootPassword, Set.of("ROLE_ADMIN")));
+      userRepository.save(new AppUser(rootUsername, "{noop}" + rootPassword, Set.of("ROLE_ADMIN")));
     }
   }
 }

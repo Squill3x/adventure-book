@@ -2,9 +2,12 @@ package org.adventure.book.api.controller;
 
 import jakarta.validation.Valid;
 import java.util.List;
-import org.adventure.book.api.model.dto.BookResponse.BookSectionResponse;
 import org.adventure.book.api.model.dto.BookSectionRequest;
+import org.adventure.book.api.model.dto.BookSectionResponse;
+import org.adventure.book.api.model.dto.UserBookChoiceRequest;
+import org.adventure.book.api.model.dto.UserBookChoiceResponse;
 import org.adventure.book.api.service.BookSectionService;
+import org.adventure.book.api.service.UserBookChoiceService;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -18,45 +21,55 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/books/{title}/sections")
+@RequestMapping("/books/{bookId}/sections")
 public class BookSectionController {
   private final BookSectionService sections;
+  private final UserBookChoiceService options;
 
-  public BookSectionController(BookSectionService sections) {
+  public BookSectionController(BookSectionService sections, UserBookChoiceService options) {
     this.sections = sections;
+    this.options = options;
   }
 
   @GetMapping
-  public List<BookSectionResponse> findAll(@PathVariable String title) {
-    return sections.findAll(title);
+  public List<BookSectionResponse> findAll(@PathVariable String bookId) {
+    return sections.findAll(bookId);
   }
 
   @GetMapping("/{sectionId}")
-  public BookSectionResponse findById(@PathVariable String title, @PathVariable String sectionId) {
-    return sections.findById(title, sectionId);
+  public BookSectionResponse findById(@PathVariable String bookId, @PathVariable String sectionId) {
+    return sections.findById(bookId, sectionId);
+  }
+
+  @PostMapping("/{sectionId}/choice")
+  public UserBookChoiceResponse choice(
+      @PathVariable String bookId,
+      @PathVariable String sectionId,
+      @Valid @RequestBody UserBookChoiceRequest request) {
+    return options.choose(bookId, sectionId, request.optionId());
   }
 
   @PostMapping
   @PreAuthorize("hasRole('ADMIN')")
   @ResponseStatus(HttpStatus.CREATED)
   public BookSectionResponse create(
-      @PathVariable String title, @Valid @RequestBody BookSectionRequest request) {
-    return sections.create(title, request);
+      @PathVariable String bookId, @Valid @RequestBody BookSectionRequest request) {
+    return sections.create(bookId, request);
   }
 
   @PutMapping("/{sectionId}")
   @PreAuthorize("hasRole('ADMIN')")
   public BookSectionResponse update(
-      @PathVariable String title,
+      @PathVariable String bookId,
       @PathVariable String sectionId,
       @Valid @RequestBody BookSectionRequest request) {
-    return sections.update(title, sectionId, request);
+    return sections.update(bookId, sectionId, request);
   }
 
   @DeleteMapping("/{sectionId}")
   @PreAuthorize("hasRole('ADMIN')")
   @ResponseStatus(HttpStatus.NO_CONTENT)
-  public void delete(@PathVariable String title, @PathVariable String sectionId) {
-    sections.delete(title, sectionId);
+  public void delete(@PathVariable String bookId, @PathVariable String sectionId) {
+    sections.delete(bookId, sectionId);
   }
 }

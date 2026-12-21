@@ -1,0 +1,94 @@
+{
+    "id": "jade-sea",
+    "title": "Pirates of the Jade Sea",
+    "author": "Captain Blackwater",
+    "difficulty": "MEDIUM",
+    "description": "Sail the treacherous Jade Sea, where pirate tales and ancient treasure maps lead the bold into storms and secrets.",
+    "tags": [
+        "Pirates",
+        "Ocean",
+        "Treasure"
+    ],
+    "sections": [
+        {
+            "id": 1,
+            "text": "Salt wind fills your sails as the Jade Sea opens before you. Your crew awaits your orders at the helm.",
+            "type": "BEGIN",
+            "options": [
+                {
+                    "description": "Chart a course for Skull Reef",
+                    "gotoId": 2
+                },
+                {
+                    "description": "Follow the merchant fleet",
+                    "gotoId": 3
+                }
+            ]
+        },
+        {
+            "id": 2,
+            "text": "Jagged rocks tear at the horizon. A cannonball whistles past your mast.",
+            "type": "NODE",
+            "options": [
+                {
+                    "description": "Return fire",
+                    "gotoId": 4,
+                    "consequence": {
+                        "type": "LOSE_HEALTH",
+                        "value": "3",
+                        "text": "A splinter slices your arm in the exchange."
+                    }
+                },
+                {
+                    "description": "Run for open water",
+                    "gotoId": 3
+                }
+            ]
+        },
+        {
+            "id": 3,
+            "text": "A lone merchant ship drifts with its sails slack, its deck strangely quiet.",
+            "type": "NODE",
+            "options": [
+                {
+                    "description": "Board her",
+                    "gotoId": 4
+                },
+                {
+                    "description": "Sail on",
+                    "gotoId": 5
+                }
+            ]
+        },
+        {
+            "id": 4,
+            "text": "In the captain's cabin you find a map marked with a single glittering X.",
+            "type": "NODE",
+            "options": [
+                {
+                    "description": "Follow the map",
+                    "gotoId": 6
+                },
+                {
+                    "description": "Burn it and sail home",
+                    "gotoId": 5,
+                    "consequence": {
+                        "type": "GAIN_HEALTH",
+                        "value": "2",
+                        "text": "A calm night restores your strength."
+                    }
+                }
+            ]
+        },
+        {
+            "id": 5,
+            "text": "You return to port with a modest haul and a tale worth telling.",
+            "type": "END"
+        },
+        {
+            "id": 6,
+            "text": "The map leads to a hidden cove. A chest of jade glimmers beneath the tide.",
+            "type": "END"
+        }
+    ]
+}

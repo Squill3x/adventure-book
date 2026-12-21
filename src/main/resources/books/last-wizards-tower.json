@@ -1,0 +1,110 @@
+{
+    "id": "last-wizards-tower",
+    "title": "The Last Wizard's Tower",
+    "author": "Sage Moonshadow",
+    "difficulty": "HARD",
+    "description": "The realm's last wizard has vanished, leaving behind a tower of traps, riddles and a terrible curse spreading across the land.",
+    "tags": [
+        "Wizards",
+        "Magic",
+        "Tower"
+    ],
+    "sections": [
+        {
+            "id": 1,
+            "text": "At the top, the wizard's study. A cracked crystal ball shows the curse's source.",
+            "type": "BEGIN",
+            "options": [
+                {
+                    "description": "Push through the door",
+                    "gotoId": 2
+                },
+                {
+                    "description": "Climb the outer wall",
+                    "gotoId": 3,
+                    "consequence": {
+                        "type": "LOSE_HEALTH",
+                        "value": "4",
+                        "text": "Crumbling stone gives way beneath your hands."
+                    }
+                }
+            ]
+        },
+        {
+            "id": 2,
+            "text": "A spiral staircase winds upward, lit by floating blue flames.",
+            "type": "NODE",
+            "options": [
+                {
+                    "description": "Climb the stairs",
+                    "gotoId": 4
+                },
+                {
+                    "description": "Examine the flames",
+                    "gotoId": 5,
+                    "consequence": {
+                        "type": "LOSE_HEALTH",
+                        "value": "3",
+                        "text": "The flames lash out and scorch your hand."
+                    }
+                }
+            ]
+        },
+        {
+            "id": 3,
+            "text": "A narrow window leads into a dusty library full of whispering books.",
+            "type": "NODE",
+            "options": [
+                {
+                    "description": "Read the glowing tome",
+                    "gotoId": 5
+                },
+                {
+                    "description": "Slip down to the stairs",
+                    "gotoId": 2
+                }
+            ]
+        },
+        {
+            "id": 4,
+            "text": "At the top, the wizard's study. A cracked crystal ball shows the curse's source.",
+            "type": "NODE",
+            "options": [
+                {
+                    "description": "Shatter the crystal ball",
+                    "gotoId": 6,
+                    "consequence": {
+                        "type": "LOSE_HEALTH",
+                        "value": "6",
+                        "text": "The backlash tears through you."
+                    }
+                },
+                {
+                    "description": "Recite the counter-spell",
+                    "gotoId": 7
+                }
+            ]
+        },
+        {
+            "id": 5,
+            "text": "The tome reveals a counter-spell hidden in a riddle.",
+            "type": "NODE",
+            "options": [
+                {
+                    "description": "Climb to the study",
+                    "gotoId": 4
+                }
+            ]
+        },
+        {
+            "id": 6,
+            "text": "The curse breaks, but at a terrible price. The valley is silent once more.",
+            "type": "END"
+        },
+        {
+            "id": 7,
+            "text": "The counter-spell lifts the curse, and green returns to the valley.",
+            "type": "END"
+        }
+    ]
+}

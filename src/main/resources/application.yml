@@ -46,3 +46,5 @@ app:
         root:
             username: ${APP_SECURITY_ROOT_USERNAME:changeit}
             password: ${APP_SECURITY_ROOT_PASSWORD:changeit}
+    book:
+        initial-health: ${APP_BOOK_INITIAL_HEALTH:20}

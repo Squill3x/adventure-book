@@ -4,7 +4,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import java.net.URI;
 import org.adventure.book.api.exception.UsernameAlreadyExistsException;
-import org.adventure.book.api.model.dto.CreateUserRequest;
+import org.adventure.book.api.model.dto.UserCreateRequest;
 import org.adventure.book.api.model.dto.UserResponse;
 import org.adventure.book.api.service.UserService;
 import org.springframework.http.HttpStatus;
@@ -32,7 +32,7 @@ public class UserController {
 
   @PostMapping
   @ResponseStatus(HttpStatus.CREATED)
-  public UserResponse create(@Valid @RequestBody CreateUserRequest request) {
+  public UserResponse create(@Valid @RequestBody UserCreateRequest request) {
     return UserResponse.from(userService.createUser(request.username(), request.password()));
   }
 

@@ -3,4 +3,4 @@ package org.adventure.book.api.model.dto;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 
-public record ChooseOptionRequest(@NotNull @Positive Long optionId) {}
+public record UserBookChoiceRequest(@NotNull @Positive Long optionId) {}

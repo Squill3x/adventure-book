@@ -24,6 +24,11 @@
             "name": "app.security.root.password",
             "type": "java.lang.String",
             "description": "Password for the root application user"
+        },
+        {
+            "name": "app.book.initial-health",
+            "type": "java.lang.String",
+            "description": "Initial health value for a book"
         }
     ]
 }

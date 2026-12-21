@@ -11,7 +11,9 @@ import org.springframework.data.repository.query.Param;
 
 public interface BookRepository
     extends JpaRepository<Book, String>, JpaSpecificationExecutor<Book> {
+  boolean existsByTitle(String title);
+
   @Lock(LockModeType.PESSIMISTIC_WRITE)
-  @Query("select b from Book b where b.title = :title")
-  Optional<Book> findForUpdate(@Param("title") String title);
+  @Query("select b from Book b where b.id = :id")
+  Optional<Book> findForUpdate(@Param("id") String id);
 }

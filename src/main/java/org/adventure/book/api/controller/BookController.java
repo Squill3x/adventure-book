@@ -2,8 +2,8 @@ package org.adventure.book.api.controller;
 
 import jakarta.validation.Valid;
 import java.util.List;
+import org.adventure.book.api.model.dto.BookCreateRequest;
 import org.adventure.book.api.model.dto.BookResponse;
-import org.adventure.book.api.model.dto.CreateBookRequest;
 import org.adventure.book.api.model.dto.UpdateBookRequest;
 import org.adventure.book.api.service.BookService;
 import org.springframework.http.HttpStatus;
@@ -36,29 +36,29 @@ public class BookController {
     return books.findAll(query, difficulties, tags);
   }
 
-  @GetMapping("/{title}")
-  public BookResponse findById(@PathVariable String title) {
-    return books.findById(title);
+  @GetMapping("/{id}")
+  public BookResponse findById(@PathVariable String id) {
+    return books.findById(id);
   }
 
   @PostMapping
   @PreAuthorize("hasRole('ADMIN')")
   @ResponseStatus(HttpStatus.CREATED)
-  public BookResponse create(@Valid @RequestBody CreateBookRequest request) {
+  public BookResponse create(@Valid @RequestBody BookCreateRequest request) {
     return books.create(request);
   }
 
-  @PutMapping("/{title}")
+  @PutMapping("/{id}")
   @PreAuthorize("hasRole('ADMIN')")
   public BookResponse update(
-      @PathVariable String title, @Valid @RequestBody UpdateBookRequest request) {
-    return books.update(title, request);
+      @PathVariable String id, @Valid @RequestBody UpdateBookRequest request) {
+    return books.update(id, request);
   }
 
-  @DeleteMapping("/{title}")
+  @DeleteMapping("/{id}")
   @PreAuthorize("hasRole('ADMIN')")
   @ResponseStatus(HttpStatus.NO_CONTENT)
-  public void delete(@PathVariable String title) {
-    books.delete(title);
+  public void delete(@PathVariable String id) {
+    books.delete(id);
   }
 }

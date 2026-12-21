@@ -1,5 +1,6 @@
 package org.adventure.book.api.service;
 
+import jakarta.persistence.EntityManager;
 import jakarta.persistence.criteria.Join;
 import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
@@ -12,13 +13,14 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
+import org.adventure.book.api.model.dto.BookCreateRequest;
 import org.adventure.book.api.model.dto.BookResponse;
 import org.adventure.book.api.model.dto.BookSectionRequest;
-import org.adventure.book.api.model.dto.CreateBookRequest;
 import org.adventure.book.api.model.dto.UpdateBookRequest;
 import org.adventure.book.api.model.entity.Book;
 import org.adventure.book.api.model.entity.BookSection;
 import org.adventure.book.api.repository.BookRepository;
+import org.adventure.book.api.validation.BookValidationService;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -30,10 +32,13 @@ import org.springframework.web.server.ResponseStatusException;
 public class BookService {
   private final BookRepository books;
   private final BookValidationService validation;
+  private final EntityManager entityManager;
 
-  public BookService(BookRepository books, BookValidationService validation) {
+  public BookService(
+      BookRepository books, BookValidationService validation, EntityManager entityManager) {
     this.books = books;
     this.validation = validation;
+    this.entityManager = entityManager;
   }
 
   @Transactional(readOnly = true)
@@ -41,7 +46,8 @@ public class BookService {
     if (difficulties != null) {
       difficulties.forEach(validation::validateDifficulty);
     }
-    String text = query == null ? "" : query.strip().toLowerCase(Locale.ROOT);
+
+    String text = query == null ? "" : query.strip().toLowerCase(); // Locale.ROOT
     List<String> normalizedTags =
         tags == null
             ? List.of()
@@ -77,7 +83,7 @@ public class BookService {
             subquery
                 .select(builder.literal(1))
                 .where(
-                    builder.equal(taggedBook.get("title"), root.get("title")),
+                    builder.equal(taggedBook.get("id"), root.get("id")),
                     builder.equal(builder.lower(bookTag), tag));
             predicates.add(builder.exists(subquery));
           }
@@ -89,18 +95,22 @@ public class BookService {
   }
 
   @Transactional(readOnly = true)
-  public BookResponse findById(String title) {
-    return response(find(title));
+  public BookResponse findById(String id) {
+    return response(find(id));
   }
 
   @PreAuthorize("hasRole('ADMIN')")
   @Transactional
-  public BookResponse create(CreateBookRequest request) {
+  public BookResponse create(BookCreateRequest request) {
+    validation.validateNewId(request.id());
     validation.validateNewTitle(request.title());
 
     Book book =
         new Book(
-            request.title(), request.author(), validation.validateDifficulty(request.difficulty()));
+            request.id(),
+            request.title(),
+            request.author(),
+            validation.validateDifficulty(request.difficulty()));
     book.description(request.description());
 
     if (request.tags() != null) {
@@ -117,17 +127,20 @@ public class BookService {
 
     validation.validate(book);
 
-    Book saved = books.saveAndFlush(book);
-    return response(saved);
+    entityManager.persist(book);
+    books.flush();
+    return response(book);
   }
 
   @PreAuthorize("hasRole('ADMIN')")
   @Transactional
-  public BookResponse update(String title, UpdateBookRequest request) {
-    Book book = findForUpdate(title);
+  public BookResponse update(String id, UpdateBookRequest request) {
+    Book book = findForUpdate(id);
+
     if (request.sections() != null) {
       Set<String> replacementIds =
           request.sections().stream().map(BookSectionRequest::id).collect(Collectors.toSet());
+
       for (BookSection section : book.sections()) {
         if (replacementIds.contains(section.id())) {
           validation.validateSectionOptionsCanBeReplaced(section);
@@ -136,6 +149,7 @@ public class BookService {
         }
       }
     }
+
     book.author(request.author());
     book.difficulty(validation.validateDifficulty(request.difficulty()));
     book.description(request.description());
@@ -180,8 +194,8 @@ public class BookService {
 
   @PreAuthorize("hasRole('ADMIN')")
   @Transactional
-  public void delete(String title) {
-    Book book = findForUpdate(title);
+  public void delete(String id) {
+    Book book = findForUpdate(id);
     validation.validateBookCanBeDeleted(book);
     books.delete(book);
   }
@@ -191,15 +205,15 @@ public class BookService {
     return BookResponse.from(book, graph.begin(), graph.chapters(), graph.endings());
   }
 
-  private Book find(String title) {
+  private Book find(String id) {
     return books
-        .findById(title)
+        .findById(id)
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Book not found"));
   }
 
-  private Book findForUpdate(String title) {
+  private Book findForUpdate(String id) {
     return books
-        .findForUpdate(title)
+        .findForUpdate(id)
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Book not found"));
   }
 }
