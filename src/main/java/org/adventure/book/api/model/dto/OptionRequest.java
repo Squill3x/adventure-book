@@ -8,21 +8,21 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.util.List;
 
-public record SectionOptionRequest(
+public record OptionRequest(
     @NotBlank @Size(max = 10000) String description,
     @NotBlank @Size(max = 255) String gotoId,
-    List<@NotNull @Valid SectionOptionConsequenceRequest> consequences) {
+    List<@NotNull @Valid ConsequenceRequest> consequences) {
 
   @JsonCreator
-  public static SectionOptionRequest fromJson(
+  public static OptionRequest fromJson(
       @JsonProperty("description") String description,
       @JsonProperty("gotoId") String gotoId,
-      @JsonProperty("consequences") List<SectionOptionConsequenceRequest> consequences,
-      @JsonProperty("consequence") SectionOptionConsequenceRequest consequence) {
+      @JsonProperty("consequences") List<ConsequenceRequest> consequences,
+      @JsonProperty("consequence") ConsequenceRequest consequence) {
     if (consequence != null && consequences != null) {
       throw new IllegalArgumentException("Use either consequence or consequences, not both");
     }
-    return new SectionOptionRequest(
+    return new OptionRequest(
         description, gotoId, consequence == null ? consequences : List.of(consequence));
   }
 }

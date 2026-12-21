@@ -14,4 +14,4 @@ public record BookCreateRequest(
     @NotBlank @Size(max = 255) String difficulty,
     @Size(max = 10000) String description,
     List<@NotBlank @Size(max = 255) String> tags,
-    @NotEmpty List<@NotNull @Valid BookSectionRequest> sections) {}
+    @NotEmpty List<@NotNull @Valid SectionRequest> sections) {}

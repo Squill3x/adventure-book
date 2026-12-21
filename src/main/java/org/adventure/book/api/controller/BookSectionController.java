@@ -2,9 +2,9 @@ package org.adventure.book.api.controller;
 
 import jakarta.validation.Valid;
 import java.util.List;
-import org.adventure.book.api.model.dto.BookSectionRequest;
-import org.adventure.book.api.model.dto.BookSectionResponse;
-import org.adventure.book.api.model.dto.UserBookChoiceRequest;
+import org.adventure.book.api.model.dto.SectionRequest;
+import org.adventure.book.api.model.dto.SectionResponse;
+import org.adventure.book.api.model.dto.UserBookSectionRequest;
 import org.adventure.book.api.model.dto.UserBookSectionResponse;
 import org.adventure.book.api.service.BookSectionService;
 import org.adventure.book.api.service.UserBookSectionService;
@@ -32,12 +32,12 @@ public class BookSectionController {
   }
 
   @GetMapping
-  public List<BookSectionResponse> findAll(@PathVariable String bookId) {
+  public List<SectionResponse> findAll(@PathVariable String bookId) {
     return sections.findAll(bookId);
   }
 
   @GetMapping("/{sectionId}")
-  public BookSectionResponse findById(@PathVariable String bookId, @PathVariable String sectionId) {
+  public SectionResponse findById(@PathVariable String bookId, @PathVariable String sectionId) {
     return sections.findById(bookId, sectionId);
   }
 
@@ -45,24 +45,24 @@ public class BookSectionController {
   public UserBookSectionResponse choice(
       @PathVariable String bookId,
       @PathVariable String sectionId,
-      @Valid @RequestBody UserBookChoiceRequest request) {
+      @Valid @RequestBody UserBookSectionRequest request) {
     return options.choose(bookId, sectionId, request.optionId());
   }
 
   @PostMapping
   @PreAuthorize("hasRole('ADMIN')")
   @ResponseStatus(HttpStatus.CREATED)
-  public BookSectionResponse create(
-      @PathVariable String bookId, @Valid @RequestBody BookSectionRequest request) {
+  public SectionResponse create(
+      @PathVariable String bookId, @Valid @RequestBody SectionRequest request) {
     return sections.create(bookId, request);
   }
 
   @PutMapping("/{sectionId}")
   @PreAuthorize("hasRole('ADMIN')")
-  public BookSectionResponse update(
+  public SectionResponse update(
       @PathVariable String bookId,
       @PathVariable String sectionId,
-      @Valid @RequestBody BookSectionRequest request) {
+      @Valid @RequestBody SectionRequest request) {
     return sections.update(bookId, sectionId, request);
   }
 

@@ -8,10 +8,10 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import org.adventure.book.api.model.entity.Book;
-import org.adventure.book.api.model.entity.BookSection;
 import org.adventure.book.api.model.entity.ConsequenceTypeValue;
 import org.adventure.book.api.model.entity.DifficultyValue;
-import org.adventure.book.api.model.entity.SectionOption;
+import org.adventure.book.api.model.entity.Option;
+import org.adventure.book.api.model.entity.Section;
 import org.adventure.book.api.model.entity.SectionTypeValue;
 import org.adventure.book.api.repository.BookRepository;
 import org.adventure.book.api.repository.UserBookSectionRepository;
@@ -32,7 +32,7 @@ public class BookValidationService {
     this.entityManager = entityManager;
   }
 
-  public record Statistics(BookSection begin, int chapters, int endings) {}
+  public record Statistics(Section begin, int chapters, int endings) {}
 
   public void validateNewId(String id) {
     if (books.existsById(id)) {
@@ -58,7 +58,7 @@ public class BookValidationService {
     }
   }
 
-  public void validateSectionCanBeDeleted(BookSection section) {
+  public void validateSectionCanBeDeleted(Section section) {
     if (userSections.existsBySectionKey(section.key())) {
       throw new ResponseStatusException(
           HttpStatus.CONFLICT, "Section is referenced by user progress");
@@ -78,10 +78,10 @@ public class BookValidationService {
   }
 
   public Statistics validate(Book book) {
-    Map<String, BookSection> sections = new HashMap<>();
-    BookSection begin = null;
+    Map<String, Section> sections = new HashMap<>();
+    Section begin = null;
 
-    for (BookSection section : book.sections()) {
+    for (Section section : book.sections()) {
       if (sections.putIfAbsent(section.id(), section) != null) {
         throw invalid("Duplicate section id: " + section.id());
       }
@@ -103,20 +103,20 @@ public class BookValidationService {
     }
 
     Set<String> visited = new HashSet<>();
-    Deque<BookSection> stack = new ArrayDeque<>();
+    Deque<Section> stack = new ArrayDeque<>();
     stack.push(begin);
     visited.add(begin.id());
     int endings = 0;
     while (!stack.isEmpty()) {
-      BookSection section = stack.pop();
+      Section section = stack.pop();
       if (SectionTypeValue.END.equals(section.type().code())) {
         endings++;
       } else if (section.options().isEmpty()) {
         throw invalid("Reachable section " + section.id() + " must have an option");
       }
 
-      for (SectionOption option : section.options()) {
-        BookSection target = sections.get(option.gotoId());
+      for (Option option : section.options()) {
+        Section target = sections.get(option.gotoId());
 
         if (target == null) {
           throw invalid("Section " + section.id() + " points to a missing section");

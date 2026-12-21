@@ -21,7 +21,7 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import org.adventure.book.api.model.dto.BookSectionRequest;
+import org.adventure.book.api.model.dto.SectionRequest;
 
 @Entity
 @Table(
@@ -31,7 +31,7 @@ import org.adventure.book.api.model.dto.BookSectionRequest;
 @Getter
 @Setter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class BookSection {
+public class Section {
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
   @Column(name = "section_key")
@@ -56,26 +56,26 @@ public class BookSection {
   @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
   @JoinColumn(name = "section_key", nullable = false)
   @OrderColumn(name = "option_order")
-  private List<SectionOption> options = new ArrayList<>();
+  private List<Option> options = new ArrayList<>();
 
-  public BookSection(String id, String title, String text, SectionTypeValue type) {
+  public Section(String id, String title, String text, SectionTypeValue type) {
     this.id = id;
     this.title = title;
     this.text = text;
     this.type = type;
   }
 
-  public static BookSection from(
-      BookSectionRequest request,
+  public static Section from(
+      SectionRequest request,
       SectionTypeValue type,
       Function<String, ConsequenceTypeValue> consequenceTypes) {
-    BookSection section = new BookSection(request.id(), request.title(), request.text(), type);
+    Section section = new Section(request.id(), request.title(), request.text(), type);
     section.updateFrom(request, type, consequenceTypes);
     return section;
   }
 
   public void updateFrom(
-      BookSectionRequest request,
+      SectionRequest request,
       SectionTypeValue type,
       Function<String, ConsequenceTypeValue> consequenceTypes) {
     title = request.title();
@@ -84,7 +84,7 @@ public class BookSection {
     options.clear();
     if (request.options() != null) {
       request.options().stream()
-          .map(option -> SectionOption.from(option, consequenceTypes))
+          .map(option -> Option.from(option, consequenceTypes))
           .forEach(options::add);
     }
   }

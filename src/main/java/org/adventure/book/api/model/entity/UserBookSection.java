@@ -37,19 +37,19 @@ public class UserBookSection {
 
   @ManyToOne(fetch = FetchType.LAZY, optional = false)
   @JoinColumn(name = "section_key", nullable = false)
-  private BookSection section;
+  private Section section;
 
   @Column(nullable = false, columnDefinition = "numeric")
   private BigInteger health;
 
-  public UserBookSection(AppUser user, Book book, BookSection section, BigInteger health) {
+  public UserBookSection(AppUser user, Book book, Section section, BigInteger health) {
     this.user = user;
     this.book = book;
     this.section = section;
     this.health = health;
   }
 
-  public void advanceTo(BookSection section, BigInteger health) {
+  public void advanceTo(Section section, BigInteger health) {
     this.section = section;
     this.health = health;
   }

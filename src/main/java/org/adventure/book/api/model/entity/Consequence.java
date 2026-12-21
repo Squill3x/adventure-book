@@ -15,14 +15,14 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import org.adventure.book.api.model.dto.SectionOptionConsequenceRequest;
+import org.adventure.book.api.model.dto.ConsequenceRequest;
 
 @Entity
 @Table(schema = "book", name = "section_option_consequences")
 @Getter
 @Setter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class SectionOptionConsequence {
+public class Consequence {
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
   private Long id;
@@ -41,16 +41,14 @@ public class SectionOptionConsequence {
   @Column(nullable = false, length = 10000)
   private String text;
 
-  public SectionOptionConsequence(ConsequenceTypeValue type, String value, String text) {
+  public Consequence(ConsequenceTypeValue type, String value, String text) {
     this.type = type;
     this.value = value;
     this.text = text;
   }
 
-  public static SectionOptionConsequence from(
-      SectionOptionConsequenceRequest request,
-      Function<String, ConsequenceTypeValue> consequenceTypes) {
-    return new SectionOptionConsequence(
-        consequenceTypes.apply(request.type()), request.value(), request.text());
+  public static Consequence from(
+      ConsequenceRequest request, Function<String, ConsequenceTypeValue> consequenceTypes) {
+    return new Consequence(consequenceTypes.apply(request.type()), request.value(), request.text());
   }
 }

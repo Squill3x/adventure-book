@@ -4,9 +4,9 @@ import java.math.BigInteger;
 import org.adventure.book.api.model.dto.UserBookSectionResponse;
 import org.adventure.book.api.model.entity.AppUser;
 import org.adventure.book.api.model.entity.Book;
-import org.adventure.book.api.model.entity.BookSection;
-import org.adventure.book.api.model.entity.SectionOption;
-import org.adventure.book.api.model.entity.SectionOptionConsequence;
+import org.adventure.book.api.model.entity.Consequence;
+import org.adventure.book.api.model.entity.Option;
+import org.adventure.book.api.model.entity.Section;
 import org.adventure.book.api.model.entity.UserBookSection;
 import org.adventure.book.api.repository.AppUserRepository;
 import org.adventure.book.api.repository.BookRepository;
@@ -55,7 +55,7 @@ public class UserBookSectionService {
             .findById(username)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
 
-    BookSection section = section(book, sectionId);
+    Section section = section(book, sectionId);
 
     UserBookSection progress =
         userSections.findByUserUsernameAndBookId(username, bookId).orElse(null);
@@ -78,15 +78,15 @@ public class UserBookSectionService {
       health = progress.health();
     }
 
-    SectionOption option =
+    Option option =
         section.options().stream()
             .filter(candidate -> candidate.id().equals(optionId))
             .findFirst()
             .orElseThrow(
                 () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Option not found"));
 
-    BookSection nextSection = section(book, option.gotoId());
-    for (SectionOptionConsequence consequence : option.consequences()) {
+    Section nextSection = section(book, option.gotoId());
+    for (Consequence consequence : option.consequences()) {
       BigInteger value;
 
       try {
@@ -120,7 +120,7 @@ public class UserBookSectionService {
     return UserBookSectionResponse.from(userSections.saveAndFlush(progress), option);
   }
 
-  private BookSection section(Book book, String id) {
+  private Section section(Book book, String id) {
     return book.sections().stream()
         .filter(section -> section.id().equals(id))
         .findFirst()

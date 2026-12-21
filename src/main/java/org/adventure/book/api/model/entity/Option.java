@@ -17,14 +17,14 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import org.adventure.book.api.model.dto.SectionOptionRequest;
+import org.adventure.book.api.model.dto.OptionRequest;
 
 @Entity
 @Table(schema = "book", name = "section_options")
 @Getter
 @Setter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class SectionOption {
+public class Option {
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
   private Long id;
@@ -38,24 +38,23 @@ public class SectionOption {
   @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
   @JoinColumn(name = "option_id", nullable = false)
   @OrderColumn(name = "consequence_order")
-  private List<SectionOptionConsequence> consequences = new ArrayList<>();
+  private List<Consequence> consequences = new ArrayList<>();
 
-  public SectionOption(
-      String description, String gotoId, List<SectionOptionConsequence> consequences) {
+  public Option(String description, String gotoId, List<Consequence> consequences) {
     this.description = description;
     this.gotoId = gotoId;
     this.consequences.addAll(consequences);
   }
 
-  public static SectionOption from(
-      SectionOptionRequest request, Function<String, ConsequenceTypeValue> consequenceTypes) {
-    return new SectionOption(
+  public static Option from(
+      OptionRequest request, Function<String, ConsequenceTypeValue> consequenceTypes) {
+    return new Option(
         request.description(),
         request.gotoId(),
         request.consequences() == null
             ? List.of()
             : request.consequences().stream()
-                .map(consequence -> SectionOptionConsequence.from(consequence, consequenceTypes))
+                .map(consequence -> Consequence.from(consequence, consequenceTypes))
                 .toList());
   }
 }

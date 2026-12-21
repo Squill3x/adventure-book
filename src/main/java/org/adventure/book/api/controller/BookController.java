@@ -4,7 +4,7 @@ import jakarta.validation.Valid;
 import java.util.List;
 import org.adventure.book.api.model.dto.BookCreateRequest;
 import org.adventure.book.api.model.dto.BookResponse;
-import org.adventure.book.api.model.dto.UpdateBookRequest;
+import org.adventure.book.api.model.dto.BookUpdateRequest;
 import org.adventure.book.api.service.BookService;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -51,7 +51,7 @@ public class BookController {
   @PutMapping("/{id}")
   @PreAuthorize("hasRole('ADMIN')")
   public BookResponse update(
-      @PathVariable String id, @Valid @RequestBody UpdateBookRequest request) {
+      @PathVariable String id, @Valid @RequestBody BookUpdateRequest request) {
     return books.update(id, request);
   }
 

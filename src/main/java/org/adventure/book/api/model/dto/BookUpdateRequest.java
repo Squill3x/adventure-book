@@ -6,9 +6,9 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.util.List;
 
-public record UpdateBookRequest(
+public record BookUpdateRequest(
     @NotBlank @Size(max = 255) String author,
     @NotBlank @Size(max = 255) String difficulty,
     @Size(max = 10000) String description,
     List<@NotBlank @Size(max = 255) String> tags,
-    List<@NotNull @Valid BookSectionRequest> sections) {}
+    List<@NotNull @Valid SectionRequest> sections) {}

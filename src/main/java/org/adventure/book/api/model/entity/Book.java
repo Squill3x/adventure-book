@@ -57,7 +57,7 @@ public class Book {
   @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
   @JoinColumn(name = "book_id", nullable = false)
   @OrderColumn(name = "section_order")
-  private List<BookSection> sections = new ArrayList<>();
+  private List<Section> sections = new ArrayList<>();
 
   public Book(String id, String title, String author, DifficultyValue difficulty) {
     this.id = id;

@@ -16,10 +16,10 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import org.adventure.book.api.model.dto.BookCreateRequest;
 import org.adventure.book.api.model.dto.BookResponse;
-import org.adventure.book.api.model.dto.BookSectionRequest;
-import org.adventure.book.api.model.dto.UpdateBookRequest;
+import org.adventure.book.api.model.dto.BookUpdateRequest;
+import org.adventure.book.api.model.dto.SectionRequest;
 import org.adventure.book.api.model.entity.Book;
-import org.adventure.book.api.model.entity.BookSection;
+import org.adventure.book.api.model.entity.Section;
 import org.adventure.book.api.model.entity.UserBookSection;
 import org.adventure.book.api.repository.BookRepository;
 import org.adventure.book.api.repository.UserBookSectionRepository;
@@ -107,7 +107,7 @@ public class BookService {
 
     String username = SecurityContextHolder.getContext().getAuthentication().getName();
     List<String> bookIds = found.stream().map(Book::id).toList();
-    Map<String, BookSection> currentSections =
+    Map<String, Section> currentSections =
         userSections.findByUserUsernameAndBookIdIn(username, bookIds).stream()
             .collect(Collectors.toMap(progress -> progress.book().id(), UserBookSection::section));
     return found.stream()
@@ -119,7 +119,7 @@ public class BookService {
   public BookResponse findById(String id) {
     Book book = find(id);
     String username = SecurityContextHolder.getContext().getAuthentication().getName();
-    Optional<BookSection> current =
+    Optional<Section> current =
         userSections.findByUserUsernameAndBookId(username, id).map(UserBookSection::section);
     return response(book, current);
   }
@@ -144,7 +144,7 @@ public class BookService {
 
     request.sections().stream()
         .map(section ->
-            BookSection.from(
+            Section.from(
                 section,
                 validation.validateSectionType(section.type()),
                 validation::validateConsequenceType))
@@ -159,14 +159,14 @@ public class BookService {
 
   @PreAuthorize("hasRole('ADMIN')")
   @Transactional
-  public BookResponse update(String id, UpdateBookRequest request) {
+  public BookResponse update(String id, BookUpdateRequest request) {
     Book book = findForUpdate(id);
 
     if (request.sections() != null) {
       Set<String> replacementIds =
-          request.sections().stream().map(BookSectionRequest::id).collect(Collectors.toSet());
+          request.sections().stream().map(SectionRequest::id).collect(Collectors.toSet());
 
-      for (BookSection section : book.sections()) {
+      for (Section section : book.sections()) {
         if (!replacementIds.contains(section.id())) {
           validation.validateSectionCanBeDeleted(section);
         }
@@ -183,16 +183,16 @@ public class BookService {
     }
 
     if (request.sections() != null) {
-      Map<String, BookSection> existing = new HashMap<>();
+      Map<String, Section> existing = new HashMap<>();
       book.sections().forEach(section -> existing.put(section.id(), section));
 
-      List<BookSection> replacement = new ArrayList<>();
-      for (BookSectionRequest sectionRequest : request.sections()) {
-        BookSection section = existing.get(sectionRequest.id());
+      List<Section> replacement = new ArrayList<>();
+      for (SectionRequest sectionRequest : request.sections()) {
+        Section section = existing.get(sectionRequest.id());
 
         if (section == null) {
           section =
-              BookSection.from(
+              Section.from(
                   sectionRequest,
                   validation.validateSectionType(sectionRequest.type()),
                   validation::validateConsequenceType);
@@ -228,7 +228,7 @@ public class BookService {
     return response(book, Optional.empty());
   }
 
-  private BookResponse response(Book book, Optional<BookSection> current) {
+  private BookResponse response(Book book, Optional<Section> current) {
     BookValidationService.Statistics graph = validation.validate(book);
     return BookResponse.from(
         book, current.orElse(graph.begin()), graph.chapters(), graph.endings());

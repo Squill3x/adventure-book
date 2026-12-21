@@ -1,10 +1,10 @@
 package org.adventure.book.api.service;
 
 import java.util.List;
-import org.adventure.book.api.model.dto.BookSectionRequest;
-import org.adventure.book.api.model.dto.BookSectionResponse;
+import org.adventure.book.api.model.dto.SectionRequest;
+import org.adventure.book.api.model.dto.SectionResponse;
 import org.adventure.book.api.model.entity.Book;
-import org.adventure.book.api.model.entity.BookSection;
+import org.adventure.book.api.model.entity.Section;
 import org.adventure.book.api.repository.BookRepository;
 import org.adventure.book.api.validation.BookValidationService;
 import org.springframework.http.HttpStatus;
@@ -24,50 +24,50 @@ public class BookSectionService {
   }
 
   @Transactional(readOnly = true)
-  public List<BookSectionResponse> findAll(String bookId) {
-    return find(bookId).sections().stream().map(BookSectionResponse::from).toList();
+  public List<SectionResponse> findAll(String bookId) {
+    return find(bookId).sections().stream().map(SectionResponse::from).toList();
   }
 
   @Transactional(readOnly = true)
-  public BookSectionResponse findById(String bookId, String id) {
-    return BookSectionResponse.from(section(find(bookId), id));
+  public SectionResponse findById(String bookId, String id) {
+    return SectionResponse.from(section(find(bookId), id));
   }
 
   @PreAuthorize("hasRole('ADMIN')")
   @Transactional
-  public BookSectionResponse create(String bookId, BookSectionRequest request) {
+  public SectionResponse create(String bookId, SectionRequest request) {
     Book book = findForUpdate(bookId);
-    BookSection section =
-        BookSection.from(
+    Section section =
+        Section.from(
             request,
             validation.validateSectionType(request.type()),
             validation::validateConsequenceType);
     book.sections().add(section);
     validation.validate(book);
     books.flush();
-    return BookSectionResponse.from(section);
+    return SectionResponse.from(section);
   }
 
   @PreAuthorize("hasRole('ADMIN')")
   @Transactional
-  public BookSectionResponse update(String bookId, String id, BookSectionRequest request) {
+  public SectionResponse update(String bookId, String id, SectionRequest request) {
     validation.validateSectionId(id, request.id());
     Book book = findForUpdate(bookId);
-    BookSection section = section(book, id);
+    Section section = section(book, id);
     section.updateFrom(
         request,
         validation.validateSectionType(request.type()),
         validation::validateConsequenceType);
     validation.validate(book);
     books.flush();
-    return BookSectionResponse.from(section);
+    return SectionResponse.from(section);
   }
 
   @PreAuthorize("hasRole('ADMIN')")
   @Transactional
   public void delete(String bookId, String id) {
     Book book = findForUpdate(bookId);
-    BookSection section = section(book, id);
+    Section section = section(book, id);
     validation.validateSectionCanBeDeleted(section);
     book.sections().remove(section);
     validation.validate(book);
@@ -86,7 +86,7 @@ public class BookSectionService {
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Book not found"));
   }
 
-  private BookSection section(Book book, String id) {
+  private Section section(Book book, String id) {
     return book.sections().stream()
         .filter(section -> section.id().equals(id))
         .findFirst()
