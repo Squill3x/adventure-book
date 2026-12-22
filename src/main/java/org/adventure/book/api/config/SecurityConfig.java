@@ -17,6 +17,7 @@ import org.springframework.core.annotation.Order;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -39,6 +40,7 @@ public class SecurityConfig {
   SecurityFilterChain h2ConsoleFilterChain(HttpSecurity http) throws Exception {
     http.securityMatcher("/h2-console/**")
         .authorizeHttpRequests(auth -> auth.anyRequest().permitAll())
+        .cors(Customizer.withDefaults())
         .csrf(c -> c.disable())
         .headers(h -> h.frameOptions(f -> f.sameOrigin()));
     return http.build();
@@ -50,10 +52,12 @@ public class SecurityConfig {
     return http.securityMatcher("/auth/token")
         .authorizeHttpRequests(matcher -> matcher.anyRequest().permitAll())
         .anonymous(a -> a.disable())
-        // .httpBasic(basic -> basic.authenticationEntryPoint(new TokenAuthenticationEntryPoint()))
+        // .httpBasic(basic -> basic.authenticationEntryPoint(new
+        // TokenAuthenticationEntryPoint()))
         .sessionManagement(
             session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-        .csrf(c -> c.disable())
+        .cors(Customizer.withDefaults())
+        .csrf(c -> c.disable()) // Bearer
         .build();
   }
 
@@ -74,7 +78,8 @@ public class SecurityConfig {
             oauth2 -> oauth2.jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter)))
         .sessionManagement(
             session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-        .csrf(c -> c.disable())
+        .cors(Customizer.withDefaults())
+        .csrf(c -> c.disable()) // Bearer
         .build();
   }
 

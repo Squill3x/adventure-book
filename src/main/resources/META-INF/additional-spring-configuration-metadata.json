@@ -29,6 +29,11 @@
             "name": "app.book.initial-health",
             "type": "java.lang.Integer",
             "description": "Initial health value for a book"
+        },
+        {
+            "name": "app.security.cors.allowed-origins",
+            "type": "java.lang.String",
+            "description": "Allowed origins for CORS requests"
         }
     ]
 }
