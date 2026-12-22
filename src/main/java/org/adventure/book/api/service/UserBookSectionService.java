@@ -14,7 +14,6 @@ import org.adventure.book.api.repository.BookRepository;
 import org.adventure.book.api.repository.UserBookSectionRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -40,7 +39,6 @@ public class UserBookSectionService {
     this.initialHealth = initialHealth;
   }
 
-  @PreAuthorize("isAuthenticated()")
   @Transactional(readOnly = true)
   public BookHealthResponse findHealth(String bookId) {
     if (!books.existsById(bookId)) {
@@ -57,7 +55,6 @@ public class UserBookSectionService {
     return new BookHealthResponse(health, initialHealth);
   }
 
-  @PreAuthorize("isAuthenticated()")
   @Transactional
   public UserBookSectionResponse choice(String bookId, String sectionId, Long optionId) {
     String username = SecurityContextHolder.getContext().getAuthentication().getName();
