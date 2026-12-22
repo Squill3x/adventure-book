@@ -17,7 +17,7 @@ public interface UserBookSectionRepository extends JpaRepository<UserBookSection
 
   @Query(
       """
-      select new org.adventure.book.api.model.view.ProgressSummary(ubs.book.id, ubs.section.type)
+      select new org.adventure.book.api.model.view.BookProgressSummary(ubs.book.id, ubs.section.type)
       from UserBookSection ubs
       where ubs.user.username = :username and ubs.book.id in :bookIds
       """)
