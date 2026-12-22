@@ -2,7 +2,7 @@
     <Properties>
         <Property name="LEVEL_COLORS" value="FATAL=bright yellow bg_red,ERROR=red,WARN=bright yellow,INFO=bright blue,DEBUG=dim black,TRACE=dim black" />
         <Property name="LOG_PREFIX"
-            value="%style{%d{yy-MM-dd HH:mm:ss.SSS} -}{dim black} %-22style{[%pid] [%tid]}{dim green} %style{[%t]}{dim cyan} %style{%-35notEmpty{%C:%L}}{dim black} %style{-}{dim black} %highlight{%-5p}{${LEVEL_COLORS}} %style{-}{dim black} " />
+            value="%style{%d{yy-MM-dd HH:mm:ss.SSS} -}{dim black} %highlight{%-5p}{${LEVEL_COLORS}} %style{-}{dim black} %-22style{[%pid] [%tid]}{dim green} %style{[%t]}{dim cyan} %style{%notEmpty{%C{1.}:%L}}{dim black} %style{-}{dim black} " />
         <Property name="LOG_SUFFIX" value="%n%style{%throwable{full}}{red}" />
     </Properties>
     <Appenders>
@@ -13,14 +13,26 @@
                 </MarkerPatternSelector>
             </PatternLayout>
         </Console>
+        <RollingFile name="FILE"
+                     fileName="logs/application.log"
+                     filePattern="logs/application-%d{yyyy-MM-dd}-%i.log.gz">
+            <PatternLayout charset="UTF-8" disableAnsi="true"
+                           pattern="${LOG_PREFIX}%m${LOG_SUFFIX}" />
+            <Policies>
+                <SizeBasedTriggeringPolicy size="10 MB" />
+            </Policies>
+            <DefaultRolloverStrategy max="10" />
+        </RollingFile>
     </Appenders>
 
     <Loggers>
         <Logger name="org.local.springframework.basic" level="ALL" additivity="false">
             <AppenderRef ref="CONSOLE" />
+            <AppenderRef ref="FILE" />
         </Logger>
         <Root level="INFO" additivity="false">
             <AppenderRef ref="CONSOLE" />
+            <AppenderRef ref="FILE" />
         </Root>
     </Loggers>
 </Configuration>

@@ -24,8 +24,8 @@
                     "gotoId": 3,
                     "consequence": {
                         "type": "LOSE_HEALTH",
-                        "value": "4",
-                        "text": "Crumbling stone gives way beneath your hands."
+                        "value": "20",
+                        "text": "Crumbling stone gives way beneath your hands. You die!"
                     }
                 }
             ]
