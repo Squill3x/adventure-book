@@ -1,30 +1,70 @@
+spring:
+    profiles:
+        default: develop
+    application:
+        name: adventure-book-api
+    jpa:
+        open-in-view: false
+        properties:
+            hibernate:
+                default_batch_fetch_size: 50
+
 server:
     port: 8080
     servlet:
         context-path: /api/v1
 
+management:
+    endpoints:
+        web:
+            exposure:
+                include: health
+
+app:
+    security:
+        cors:
+            allowed-origins: ${APP_SECURITY_CORS_ALLOWED_ORIGINS:http://localhost:4200}
+        jwt:
+            keystore:
+                location: ${APP_SECURITY_JWT_KEYSTORE_LOCATION:classpath:jwt.p12}
+                password: ${APP_SECURITY_JWT_KEYSTORE_PASSWORD:changeit}
+                alias: jwt
+        root:
+            username: ${APP_SECURITY_ROOT_USERNAME:changeit}
+            password: ${APP_SECURITY_ROOT_PASSWORD:changeit}
+    book:
+        initial-health: ${APP_BOOK_INITIAL_HEALTH:20}
+
+---
 spring:
-    application:
-        name: adventure-book-api
+    config:
+        activate:
+            on-profile: "develop | test"
     datasource:
-        url: jdbc:h2:mem:${DB_NAME:adventurebook};MODE=POSTGRESQL;DB_CLOSE_DELAY=-1 # jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:adventurebook}
-        username: ${DB_USER:changeit}
-        password: # ${DB_PASSWORD:changeit}
+        url: jdbc:h2:mem:${APP_DB_NAME:adventurebook};MODE=POSTGRESQL;DB_CLOSE_DELAY=-1
+        username: ${APP_DB_USER:changeit}
+        password:
     jpa:
         defer-datasource-initialization: true
         hibernate:
             ddl-auto: create-drop
         properties:
             hibernate:
-                default_batch_fetch_size: 50
-                generate_statistics: true
                 hbm2ddl:
                     create_namespaces: true
-        show-sql: true
-        open-in-view: false
     sql:
         init:
             mode: always
+---
+spring:
+    config:
+        activate:
+            on-profile: develop
+    jpa:
+        show-sql: true
+        properties:
+            hibernate:
+                generate_statistics: true
     h2:
         console:
             enabled: true
@@ -40,17 +80,49 @@ logging:
         org.springframework.security: TRACE
         org.hibernate.stat: DEBUG
 
+---
+spring:
+    config:
+        activate:
+            on-profile: production
+    datasource:
+        url: jdbc:postgresql://${APP_DB_HOST}:${APP_DB_PORT}/${APP_DB_NAME}
+        username: ${APP_DB_USER}
+        password: ${APP_DB_PASSWORD}
+        hikari:
+            maximum-pool-size: 10
+            connection-timeout: 5000
+    jpa:
+        hibernate:
+            ddl-auto: validate
+    sql:
+        init:
+            mode: never
+    lifecycle:
+        timeout-per-shutdown-phase: 20s
+
+server:
+    request:
+        header:
+            forwarded:
+                strategy: framework
+    shutdown: graceful
+
+logging:
+    level:
+        root: INFO
+
 app:
     security:
         cors:
-            allowed-origins: ${APP_SECURITY_CORS_ALLOWED_ORIGINS:https://squill3x.github.io}
+            allowed-origins: ${APP_SECURITY_CORS_ALLOWED_ORIGINS}
         jwt:
             keystore:
-                location: ${APP_SECURITY_JWT_KEYSTORE_LOCATION:classpath:jwt.p12}
-                password: ${APP_SECURITY_JWT_KEYSTORE_PASSWORD:changeit}
+                location: ${APP_SECURITY_JWT_KEYSTORE_LOCATION}
+                password: ${APP_SECURITY_JWT_KEYSTORE_PASSWORD}
                 alias: jwt
         root:
-            username: ${APP_SECURITY_ROOT_USERNAME:changeit}
-            password: ${APP_SECURITY_ROOT_PASSWORD:changeit}
+            username: ${APP_SECURITY_ROOT_USERNAME}
+            password: ${APP_SECURITY_ROOT_PASSWORD}
     book:
         initial-health: ${APP_BOOK_INITIAL_HEALTH:20}
