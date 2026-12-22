@@ -18,7 +18,14 @@ public interface BookRepository
   @EntityGraph(attributePaths = "tags")
   List<Book> findAll(Specification<Book> spec);
 
-  @Query("select distinct t from Book b join b.tags t order by lower(t)")
+  // @Query("select distinct t from Book b join b.tags t order by lower(t)")
+  @Query(
+      """
+      select t
+      from Book b join b.tags t
+      group by t
+      order by lower(t), t
+      """)
   List<String> findAllTags();
 
   boolean existsByTitle(String title);
