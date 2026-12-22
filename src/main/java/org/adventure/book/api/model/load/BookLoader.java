@@ -1,16 +1,22 @@
-package org.adventure.book.api.service;
+package org.adventure.book.api.model.load;
 
 import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.Validator;
 import java.io.InputStream;
+import java.util.List;
 import org.adventure.book.api.model.dto.BookCreateRequest;
 import org.adventure.book.api.repository.BookRepository;
+import org.adventure.book.api.service.BookService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.support.ResourcePatternResolver;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.json.JsonMapper;
@@ -43,24 +49,34 @@ public class BookLoader implements ApplicationRunner {
 
   @Override
   public void run(ApplicationArguments args) throws Exception {
-    for (Resource resource : resources.getResources("classpath*:books/*.json")) {
-      log.info("Loading book from {}", resource);
-      BookCreateRequest request;
-      try (InputStream input = resource.getInputStream()) {
-        request = json.readValue(input, BookCreateRequest.class);
-      }
+    SecurityContext context = SecurityContextHolder.createEmptyContext();
+    context.setAuthentication(
+        new UsernamePasswordAuthenticationToken(
+            "system", null, List.of(new SimpleGrantedAuthority("ROLE_ADMIN"))));
+    SecurityContextHolder.setContext(context);
 
-      var violations = validator.validate(request);
-      if (!violations.isEmpty()) {
-        throw new ConstraintViolationException("Invalid book in " + resource, violations);
-      }
+    try {
+      for (Resource resource : resources.getResources("classpath*:books/*.json")) {
+        log.info("Loading book from {}", resource);
+        BookCreateRequest request;
+        try (InputStream input = resource.getInputStream()) {
+          request = json.readValue(input, BookCreateRequest.class);
+        }
 
-      if (repository.existsById(request.id())) {
-        log.info("Skipping existing book {}", request.id());
-        continue;
-      }
+        var violations = validator.validate(request);
+        if (!violations.isEmpty()) {
+          throw new ConstraintViolationException("Invalid book in " + resource, violations);
+        }
 
-      transactions.executeWithoutResult(status -> books.createBook(request));
+        if (repository.existsById(request.id())) {
+          log.info("Skipping existing book {}", request.id());
+          continue;
+        }
+
+        transactions.executeWithoutResult(status -> books.create(request));
+      }
+    } finally {
+      SecurityContextHolder.clearContext();
     }
   }
 }
