@@ -4,7 +4,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import org.adventure.book.api.model.entity.UserBookSection;
-import org.adventure.book.api.model.view.ProgressSummary;
+import org.adventure.book.api.model.view.BookProgressSummary;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
@@ -21,7 +21,7 @@ public interface UserBookSectionRepository extends JpaRepository<UserBookSection
       from UserBookSection ubs
       where ubs.user.username = :username and ubs.book.id in :bookIds
       """)
-  List<ProgressSummary> findProgress(String username, Collection<String> bookIds);
+  List<BookProgressSummary> findProgress(String username, Collection<String> bookIds);
 
   boolean existsByBookId(String bookId);
 

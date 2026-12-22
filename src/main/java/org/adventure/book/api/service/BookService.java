@@ -24,7 +24,7 @@ import org.adventure.book.api.model.entity.Difficulty;
 import org.adventure.book.api.model.entity.Section;
 import org.adventure.book.api.model.entity.SectionType;
 import org.adventure.book.api.model.entity.UserBookSection;
-import org.adventure.book.api.model.view.ProgressSummary;
+import org.adventure.book.api.model.view.BookProgressSummary;
 import org.adventure.book.api.repository.BookRepository;
 import org.adventure.book.api.repository.UserBookSectionRepository;
 import org.adventure.book.api.validation.BookValidationService;
@@ -111,7 +111,8 @@ public class BookService {
 
     Map<String, SectionType> currentTypes =
         userSections.findProgress(username, bookIds).stream()
-            .collect(Collectors.toMap(ProgressSummary::bookId, ProgressSummary::sectionType));
+            .collect(
+                Collectors.toMap(BookProgressSummary::bookId, BookProgressSummary::sectionType));
 
     return found.stream()
         .map(book ->
