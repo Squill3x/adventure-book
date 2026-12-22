@@ -47,7 +47,7 @@ spring:
     jpa:
         defer-datasource-initialization: true
         hibernate:
-            ddl-auto: create-drop
+            ddl-auto: create-only # create-drop
         properties:
             hibernate:
                 hbm2ddl:
@@ -55,6 +55,9 @@ spring:
     sql:
         init:
             mode: always
+    flyway:
+        enabled: false
+
 ---
 spring:
     config:
@@ -84,6 +87,28 @@ logging:
 spring:
     config:
         activate:
+            on-profile: postgres
+    datasource:
+        url: jdbc:postgresql://${APP_DB_HOST:localhost}:${APP_DB_PORT:5432}/${APP_DB_NAME:adventurebook}
+        username: ${APP_DB_USER:changeit}
+        password: ${APP_DB_PASSWORD:changeit}
+        hikari:
+            maximum-pool-size: 10
+            connection-timeout: 5000
+    jpa:
+        defer-datasource-initialization: false
+        hibernate:
+            ddl-auto: validate
+    sql:
+        init:
+            mode: never
+    flyway:
+        enabled: true
+
+---
+spring:
+    config:
+        activate:
             on-profile: production
     datasource:
         url: jdbc:postgresql://${APP_DB_HOST}:${APP_DB_PORT}/${APP_DB_NAME}
@@ -100,6 +125,8 @@ spring:
             mode: never
     lifecycle:
         timeout-per-shutdown-phase: 20s
+    flyway:
+        enabled: true
 
 server:
     request:
