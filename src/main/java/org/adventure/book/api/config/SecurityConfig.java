@@ -69,7 +69,12 @@ public class SecurityConfig {
       HttpSecurity http, JwtAuthenticationConverter jwtAuthenticationConverter) throws Exception {
     return http.authorizeHttpRequests(matcher ->
             matcher
-                .requestMatchers("/actuator/health")
+                .requestMatchers(
+                    "/actuator/health",
+                    "/swagger-ui.html",
+                    "/swagger-ui/**",
+                    "/v3/api-docs/**",
+                    "/error")
                 .permitAll()
                 .requestMatchers(HttpMethod.POST, "/users")
                 .permitAll()
