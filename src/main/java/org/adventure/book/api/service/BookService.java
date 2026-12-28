@@ -5,6 +5,7 @@ import jakarta.persistence.criteria.Join;
 import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
 import jakarta.persistence.criteria.Subquery;
+import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -28,6 +29,7 @@ import org.adventure.book.api.model.view.BookProgressSummary;
 import org.adventure.book.api.repository.BookRepository;
 import org.adventure.book.api.repository.UserBookSectionRepository;
 import org.adventure.book.api.validation.BookValidationService;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -42,16 +44,19 @@ public class BookService {
   private final UserBookSectionRepository userSections;
   private final BookValidationService validation;
   private final EntityManager entityManager;
+  private final BigInteger initialHealth;
 
   public BookService(
       BookRepository books,
       UserBookSectionRepository userSections,
       BookValidationService validation,
-      EntityManager entityManager) {
+      EntityManager entityManager,
+      @Value("${app.book.initial-health}") BigInteger initialHealth) {
     this.books = books;
     this.userSections = userSections;
     this.validation = validation;
     this.entityManager = entityManager;
+    this.initialHealth = initialHealth;
   }
 
   @Transactional(readOnly = true)
@@ -109,14 +114,21 @@ public class BookService {
     String username = SecurityContextHolder.getContext().getAuthentication().getName();
     List<String> bookIds = found.stream().map(Book::id).toList();
 
-    Map<String, SectionType> currentTypes =
+    record TypeAndHealth(SectionType sectionType, BigInteger health) {}
+    TypeAndHealth defaultValue = new TypeAndHealth(SectionType.BEGIN, initialHealth);
+    Map<String, TypeAndHealth> currentTypes =
         userSections.findProgress(username, bookIds).stream()
             .collect(
-                Collectors.toMap(BookProgressSummary::bookId, BookProgressSummary::sectionType));
+                Collectors.toMap(
+                    BookProgressSummary::bookId,
+                    p -> new TypeAndHealth(p.sectionType(), p.health())));
 
     return found.stream()
         .map(book ->
-            BookSummaryResponse.from(book, currentTypes.getOrDefault(book.id(), SectionType.BEGIN)))
+            BookSummaryResponse.from(
+                book,
+                currentTypes.getOrDefault(book.id(), defaultValue).sectionType(),
+                currentTypes.getOrDefault(book.id(), defaultValue).health().intValue()))
         .toList();
 
     // Map<String, Section> currentSections =

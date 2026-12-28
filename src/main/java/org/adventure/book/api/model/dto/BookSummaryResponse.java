@@ -13,9 +13,10 @@ public record BookSummaryResponse(
     int chapters,
     int endings,
     List<String> tags,
-    String sectionType) {
+    String sectionType,
+    int health) {
 
-  public static BookSummaryResponse from(Book book, SectionType sectionType) {
+  public static BookSummaryResponse from(Book book, SectionType sectionType, int health) {
     return new BookSummaryResponse(
         book.id(),
         book.title(),
@@ -25,6 +26,7 @@ public record BookSummaryResponse(
         book.chapters(),
         book.endings(),
         List.copyOf(book.tags()),
-        sectionType.name());
+        sectionType.name(),
+        health);
   }
 }
