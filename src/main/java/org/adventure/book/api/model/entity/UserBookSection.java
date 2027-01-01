@@ -10,7 +10,6 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
-import java.math.BigInteger;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -40,16 +39,16 @@ public class UserBookSection {
   private Section section;
 
   @Column(nullable = false, columnDefinition = "numeric")
-  private BigInteger health;
+  private Integer health;
 
-  public UserBookSection(AppUser user, Book book, Section section, BigInteger health) {
+  public UserBookSection(AppUser user, Book book, Section section, Integer health) {
     this.user = user;
     this.book = book;
     this.section = section;
     this.health = health;
   }
 
-  public void advanceTo(Section section, BigInteger health) {
+  public void advanceTo(Section section, Integer health) {
     this.section = section;
     this.health = health;
   }

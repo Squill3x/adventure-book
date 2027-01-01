@@ -3,6 +3,7 @@
     "title": "Pirates of the Jade Sea",
     "author": "Captain Blackwater",
     "difficulty": "MEDIUM",
+    "maxHealth": 20,
     "description": "Sail the treacherous Jade Sea, where pirate tales and ancient treasure maps lead the bold into storms and secrets.",
     "tags": [
         "Pirates",

@@ -1,13 +1,12 @@
 package org.adventure.book.api.model.dto;
 
-import java.math.BigInteger;
 import java.util.List;
 import org.adventure.book.api.model.entity.Option;
 import org.adventure.book.api.model.entity.UserBookSection;
 
 public record UserBookSectionResponse(
     String bookId,
-    BigInteger health,
+    Integer health,
     List<ConsequenceResponse> consequences,
     SectionResponse section) {
   public static UserBookSectionResponse from(UserBookSection progress) {

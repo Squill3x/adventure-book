@@ -73,6 +73,13 @@ public class BookValidationService {
     return requireValue(ConsequenceType.class, code, "consequence type");
   }
 
+  public int validateMaxHealth(Integer maxHealth) {
+    if (maxHealth == null || maxHealth < 1) {
+      throw invalid("Max health must be at least 1");
+    }
+    return maxHealth;
+  }
+
   public Statistics validate(Book book) {
     Map<String, Section> sections = new HashMap<>();
     Section begin = null;

@@ -3,6 +3,7 @@
     "title": "The Crystal Caverns",
     "author": "Evelyn Stormrider",
     "difficulty": "EASY",
+    "maxHealth": 20,
     "sections": [
         {
             "id": 1,

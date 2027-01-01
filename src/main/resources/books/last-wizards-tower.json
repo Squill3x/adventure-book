@@ -3,6 +3,7 @@
     "title": "The Last Wizard's Tower",
     "author": "Sage Moonshadow",
     "difficulty": "HARD",
+    "maxHealth": 20,
     "description": "The realm's last wizard has vanished, leaving behind a tower of traps, riddles and a terrible curse spreading across the land.",
     "tags": [
         "Wizards",

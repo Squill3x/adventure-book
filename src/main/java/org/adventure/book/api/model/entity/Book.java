@@ -45,6 +45,10 @@ public class Book {
   @Column(nullable = false)
   private Difficulty difficulty;
 
+  @Column(nullable = false)
+  @Setter(AccessLevel.NONE)
+  private Integer maxHealth;
+
   @Column(length = 10000)
   private String description;
 
@@ -73,10 +77,25 @@ public class Book {
   private List<Section> sections = new ArrayList<>();
 
   public Book(String id, String title, String author, Difficulty difficulty) {
+    this(id, title, author, difficulty, 1);
+  }
+
+  public Book(String id, String title, String author, Difficulty difficulty, Integer maxHealth) {
+    if (maxHealth != null && maxHealth < 1) {
+      throw new IllegalArgumentException("Max health must be at least 1");
+    }
     this.id = id;
     this.title = title;
     this.author = author;
     this.difficulty = difficulty;
+    this.maxHealth = maxHealth;
+  }
+
+  public void maxHealth(Integer maxHealth) {
+    if (maxHealth != null && maxHealth < 1) {
+      throw new IllegalArgumentException("Max health must be at least 1");
+    }
+    this.maxHealth = maxHealth;
   }
 
   public void updateGraph(Section begin, int chapters, int endings) {

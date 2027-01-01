@@ -5,7 +5,6 @@ import jakarta.persistence.criteria.Join;
 import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
 import jakarta.persistence.criteria.Subquery;
-import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -29,7 +28,6 @@ import org.adventure.book.api.model.view.BookProgressSummary;
 import org.adventure.book.api.repository.BookRepository;
 import org.adventure.book.api.repository.UserBookSectionRepository;
 import org.adventure.book.api.validation.BookValidationService;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -44,19 +42,20 @@ public class BookService {
   private final UserBookSectionRepository userSections;
   private final BookValidationService validation;
   private final EntityManager entityManager;
-  private final BigInteger initialHealth;
+
+  // private final BigInteger initialHealth;
 
   public BookService(
       BookRepository books,
       UserBookSectionRepository userSections,
       BookValidationService validation,
-      EntityManager entityManager,
-      @Value("${app.book.initial-health}") BigInteger initialHealth) {
+      EntityManager entityManager) {
+    // @Value("${app.book.initial-health}") BigInteger initialHealth) {
     this.books = books;
     this.userSections = userSections;
     this.validation = validation;
     this.entityManager = entityManager;
-    this.initialHealth = initialHealth;
+    // this.initialHealth = initialHealth;
   }
 
   @Transactional(readOnly = true)
@@ -114,8 +113,7 @@ public class BookService {
     String username = SecurityContextHolder.getContext().getAuthentication().getName();
     List<String> bookIds = found.stream().map(Book::id).toList();
 
-    record TypeAndHealth(SectionType sectionType, BigInteger health) {}
-    TypeAndHealth defaultValue = new TypeAndHealth(SectionType.BEGIN, initialHealth);
+    record TypeAndHealth(SectionType sectionType, Integer health) {}
     Map<String, TypeAndHealth> currentTypes =
         userSections.findProgress(username, bookIds).stream()
             .collect(
@@ -127,8 +125,13 @@ public class BookService {
         .map(book ->
             BookSummaryResponse.from(
                 book,
-                currentTypes.getOrDefault(book.id(), defaultValue).sectionType(),
-                currentTypes.getOrDefault(book.id(), defaultValue).health().intValue()))
+                currentTypes
+                    .getOrDefault(book.id(), new TypeAndHealth(SectionType.BEGIN, book.maxHealth()))
+                    .sectionType(),
+                currentTypes
+                    .getOrDefault(book.id(), new TypeAndHealth(SectionType.BEGIN, book.maxHealth()))
+                    .health()
+                    .intValue()))
         .toList();
 
     // Map<String, Section> currentSections =
@@ -159,10 +162,6 @@ public class BookService {
   @PreAuthorize("hasRole('ADMIN')")
   @Transactional
   public BookResponse create(BookCreateRequest request) {
-    return createBook(request);
-  }
-
-  BookResponse createBook(BookCreateRequest request) {
     validation.validateNewId(request.id());
     validation.validateNewTitle(request.title());
 
@@ -171,7 +170,8 @@ public class BookService {
             request.id(),
             request.title(),
             request.author(),
-            validation.validateDifficulty(request.difficulty()));
+            validation.validateDifficulty(request.difficulty()),
+            validation.validateMaxHealth(request.maxHealth()));
     book.description(request.description());
 
     if (request.tags() != null) {
@@ -218,6 +218,7 @@ public class BookService {
 
     book.author(request.author());
     book.difficulty(validation.validateDifficulty(request.difficulty()));
+    book.maxHealth(validation.validateMaxHealth(request.maxHealth()));
     book.description(request.description());
     book.tags().clear();
 

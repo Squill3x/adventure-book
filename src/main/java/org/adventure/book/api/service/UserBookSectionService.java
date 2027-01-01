@@ -1,6 +1,5 @@
 package org.adventure.book.api.service;
 
-import java.math.BigInteger;
 import org.adventure.book.api.model.dto.BookHealthResponse;
 import org.adventure.book.api.model.dto.UserBookSectionResponse;
 import org.adventure.book.api.model.entity.AppUser;
@@ -12,7 +11,6 @@ import org.adventure.book.api.model.entity.UserBookSection;
 import org.adventure.book.api.repository.AppUserRepository;
 import org.adventure.book.api.repository.BookRepository;
 import org.adventure.book.api.repository.UserBookSectionRepository;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -26,43 +24,45 @@ public class UserBookSectionService {
   private final BookRepository books;
   private final AppUserRepository users;
   private final UserBookSectionRepository userSections;
-  private final BigInteger initialHealth;
+
+  // private final Integer initialHealth;
 
   public UserBookSectionService(
-      BookRepository books,
-      AppUserRepository users,
-      UserBookSectionRepository userSections,
-      @Value("${app.book.initial-health}") BigInteger initialHealth) {
+      BookRepository books, AppUserRepository users, UserBookSectionRepository userSections) {
+    // @Value("${app.book.initial-health}") Integer initialHealth) {
     this.books = books;
     this.users = users;
     this.userSections = userSections;
-    this.initialHealth = initialHealth;
+    // this.initialHealth = initialHealth;
   }
 
   @Transactional(readOnly = true)
   public BookHealthResponse findHealth(String bookId) {
-    if (!books.existsById(bookId)) {
-      throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Book not found");
-    }
+    Book book =
+        books
+            .findById(bookId)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Book not found"));
 
     String username = SecurityContextHolder.getContext().getAuthentication().getName();
-    BigInteger health =
-        userSections
-            .findByUserUsernameAndBookId(username, bookId)
-            .map(UserBookSection::health)
-            .orElse(initialHealth);
+    Integer maxHealth = book.maxHealth();
+    Integer health =
+        Math.min(
+            userSections
+                .findByUserUsernameAndBookId(username, bookId)
+                .map(UserBookSection::health)
+                .orElse(maxHealth),
+            maxHealth);
 
-    return new BookHealthResponse(health, initialHealth);
+    return new BookHealthResponse(health, maxHealth);
   }
 
   @Transactional
   public UserBookSectionResponse choice(String bookId, String sectionId, Long optionId) {
     String username = SecurityContextHolder.getContext().getAuthentication().getName();
 
-    // Serialize choices with other choices and content edits for this book.
     Book book =
         books
-            .findForUpdate(bookId) // might not need to lock on fetch
+            .findForUpdate(bookId)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Book not found"));
 
     AppUser user =
@@ -75,23 +75,25 @@ public class UserBookSectionService {
 
     if (optionId != null && optionId == RESTART_OPTION_ID) {
       Section begin = book.begin();
+      Integer maxHealth = book.maxHealth();
       if (progress == null) {
-        progress = new UserBookSection(user, book, begin, initialHealth);
+        progress = new UserBookSection(user, book, begin, maxHealth);
       } else {
-        progress.advanceTo(begin, initialHealth);
+        progress.advanceTo(begin, maxHealth);
       }
       return UserBookSectionResponse.from(userSections.saveAndFlush(progress));
     }
 
     Section section = section(book, sectionId);
-    BigInteger health = initialHealth;
+    Integer maxHealth = book.maxHealth();
+    Integer health = maxHealth;
 
     if (progress == null) {
       if (!book.begin().key().equals(section.key())) {
         throw conflict("The first choice must be in the BEGIN section");
       }
     } else {
-      if (progress.health().signum() == 0) {
+      if (progress.health() == 0) {
         throw conflict("No choices are allowed when health is zero");
       }
 
@@ -99,7 +101,7 @@ public class UserBookSectionService {
         throw conflict("The choice must be in the current section");
       }
 
-      health = progress.health();
+      health = Math.min(progress.health().intValue(), maxHealth);
     }
 
     Option option =
@@ -111,26 +113,26 @@ public class UserBookSectionService {
 
     Section nextSection = section(book, option.gotoId());
     for (Consequence consequence : option.consequences()) {
-      BigInteger value;
+      Integer value;
 
       // TODO: General purpose attribute name - attribute value, or even add effect -
       // effect name ?, instead of health only
       try {
-        value = new BigInteger(consequence.value());
+        value = Integer.parseInt(consequence.value());
       } catch (NumberFormatException ex) {
         throw new ResponseStatusException(
             HttpStatus.UNPROCESSABLE_CONTENT, "Invalid health consequence value", ex);
       }
 
-      if (value.signum() < 0) {
+      if (value < 0) {
         throw new ResponseStatusException(
             HttpStatus.UNPROCESSABLE_CONTENT, "Health consequence value must not be negative");
       }
 
       health =
           switch (consequence.type()) {
-            case LOSE_HEALTH -> health.subtract(value).max(BigInteger.ZERO);
-            case GAIN_HEALTH -> health.add(value).min(initialHealth);
+            case LOSE_HEALTH -> Math.max(health - value, 0);
+            case GAIN_HEALTH -> Math.min(health + value, maxHealth);
           };
     }
 
@@ -144,6 +146,9 @@ public class UserBookSectionService {
   }
 
   private Section section(Book book, String id) {
+    // TODO: Direct section service to fetch section by ID instead of streaming
+    // through book
+    // sections(this triggers SQL query for each section lookup)
     return book.sections().stream()
         .filter(section -> section.id().equals(id))
         .findFirst()
